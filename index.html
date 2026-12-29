@@ -117,7 +117,7 @@ tr.today td{background:#fbf7e8}
     <button data-amt="10">+١٠</button>
     <button data-amt="100">+١٠٠</button>
     <button data-amt="1000" class="big">+١٠٠٠</button>
-    <button class="undo" id="undoBtn">رجّع</button>
+    <button class="undo hide" id="undoBtn">رجّع</button>
   </div>
   <div class="tapinfo" id="tapInfo">اضغط على الرقم اللي بيزيد كل ما تخلص شوية</div>
 
@@ -151,7 +151,7 @@ tr.today td{background:#fbf7e8}
 </div>
 
 <script>
-var API = "__API__";
+var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
 var TARGET = 10000;
 var NAMES = {ibrahim:"إبراهيم", ammar:"عمار"};
 var PLAN = {
@@ -270,10 +270,10 @@ function flush(){
 
 function post(item){
   if (!API || API.indexOf("http") !== 0) return Promise.resolve(false);
-  return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify(item), redirect:"follow"})
-    .then(function(r){ return r.json(); })
-    .then(function(s){ if (s && s.days) { applyState(s); } return true; })
+  return fetch(API, {method:"POST", mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify(item), keepalive:true})
+    .then(function(){ return true; })
     .catch(function(){ return false; });
 }
 
@@ -293,11 +293,15 @@ function add(amount){
   document.getElementById("undoBtn").classList.remove("hide");
 
   var item = {action:"add", person: me, amount: amount, dhikr: p.key, day: tk, ts: new Date().toISOString()};
-  pending.push(item);
-  localStorage.setItem("wird_pending", JSON.stringify(pending));
   post(item).then(function(ok){
-    if (ok) { pending.shift(); localStorage.setItem("wird_pending", JSON.stringify(pending)); setSync("متزامن ✓"); }
-    else setSync("هيترفع أول ما النت يرجع");
+    if (ok) {
+      setSync("بيتحفظ…");
+      setTimeout(load, 2200);
+    } else {
+      pending.push(item);
+      localStorage.setItem("wird_pending", JSON.stringify(pending));
+      setSync("مفيش نت — الرقم محفوظ على الموبايل وهيتزامن لوحده");
+    }
   });
 }
 
@@ -324,6 +328,7 @@ document.getElementById("pickOverlay").addEventListener("click", function(e){
 });
 
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
+window.addEventListener("online", function(){ setSync("رجع النت — بزامن…"); load(); });
 setInterval(function(){ if (!document.hidden) load(); }, 25000);
 
 (function init(){
