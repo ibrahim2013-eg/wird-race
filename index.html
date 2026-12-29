@@ -136,11 +136,12 @@ tr.today td{background:#fbf7e8}
   </div>
 
   <div class="manual">
-    <input id="manualNum" type="number" inputmode="numeric" placeholder="اكتب رقم…" aria-label="اكتب الرقم اللي عايز تضيفه">
-    <button id="manualBtn">زوّد الرقم</button>
+    <input id="manualNum" type="number" inputmode="numeric" placeholder="اكتب رقم…" aria-label="اكتب الرقم">
+    <button id="manualBtn">زوّد</button>
+    <button id="setBtn" style="background:#fff;color:#14513a;border:2px solid #14513a">خلّي العدّاد =</button>
   </div>
 
-  <div class="tapinfo" id="tapInfo">الرقم بالسالب (مثال ‎-٥٠٠) بيخصم — لو عايز تصحح النهاردة</div>
+  <div class="tapinfo" id="tapInfo">«زوّد» بيضيف على الموجود · «خلّي العدّاد =» بيخلي الرقم النهائي زي اللي كتبته (للتعديل والتصحيح)</div>
 
   <div class="lead">
     <div style="font-size:26px">🏆</div>
@@ -402,13 +403,41 @@ document.getElementById("undoBtn").addEventListener("click", function(){
   setSync("اتشال آخر إضافة");
 });
 
-document.getElementById("manualBtn").addEventListener("click", function(){
+function readManual(){
   var el = document.getElementById("manualNum");
-  var v = parseInt(String(el.value).replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }), 10);
-  if (!v || isNaN(v)) { setSync("اكتب رقم الأول"); return; }
-  if (Math.abs(v) > 200000) { setSync("الرقم كبير أوي"); return; }
+  var raw = String(el.value || "").replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/[^0-9-]/g, "");
+  var v = parseInt(raw, 10);
+  if (isNaN(v)) { setSync("اكتب رقم الأول"); return null; }
+  if (Math.abs(v) > 200000) { setSync("الرقم كبير أوي"); return null; }
+  return v;
+}
+
+document.getElementById("setBtn").addEventListener("click", function(){
+  var v = readManual();
+  if (v === null) return;
+  if (v < 0) v = 0;
+  var tk = todayKey();
+  var found = null;
+  for (var i=0;i<state.days.length;i++) if (state.days[i].d === tk) found = state.days[i];
+  if (!found) { found = {d:tk, ibrahim:0, ammar:0}; state.days.push(found); }
+  var prev = found[me] || 0;
+  found[me] = v;
+  state.today = tk;
+  state.totals[me] = Math.max(0, (state.totals[me]||0) + (v - prev));
+  paintCards(); paintLog();
+  document.getElementById("manualNum").value = "";
+  setSync("بيتحفظ…");
+  callApi(null, {action:"set", value: v}).then(function(ok){
+    if (ok) setTimeout(load, 2200);
+    else setSync("مفيش نت — جرب تاني");
+  });
+});
+
+document.getElementById("manualBtn").addEventListener("click", function(){
+  var v = readManual();
+  if (v === null) return;
   add(v, true);
-  el.value = "";
+  document.getElementById("manualNum").value = "";
 });
 
 function askLogin(msg){
