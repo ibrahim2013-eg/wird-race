@@ -263,7 +263,7 @@ function paintLog(){
 function paintMe(){
   var el = document.getElementById("meOut");
   if (!me) { el.innerHTML = ""; return; }
-  var html = "داخل باسم " + NAMES[me] + " — <button id="logoutBtn">تغيير الحساب</button>";
+  var html = "داخل باسم " + NAMES[me] + " — <button id='logoutBtn'>تغيير الحساب</button>";
   if (me === "ibrahim") {
     html += '<div style="margin-top:4px">إيميل المكان التاني: <b style="direction:ltr;display:inline-block">' + (seat2 || "لسه فاضي") + '</b> — <button id="seatBtn">غيّره</button></div>';
   }
