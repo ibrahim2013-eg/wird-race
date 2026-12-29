@@ -332,6 +332,13 @@ function applyState(s){
   maybeCelebrate();
 }
 
+function apiWrite(query){
+  var url = API + "?api=1&email=" + encodeURIComponent(email) + "&" + query + "&t=" + Date.now();
+  return fetch(url, {method:"GET", redirect:"follow", cache:"no-store"})
+    .then(function(r){ return r.json(); })
+    .catch(function(){ return null; });
+}
+
 function callApi(params, body){
   if (!API) return Promise.resolve(null);
   if (body) {
@@ -379,8 +386,9 @@ function add(amount, fromManual){
   if (amount > 0) { myAdds.push(amount); document.getElementById("undoBtn").disabled = false; }
 
   var item = {action:"add", amount: amount, dhikr: p.key, day: tk, ts: new Date().toISOString()};
-  callApi(null, item).then(function(ok){
-    if (ok) { setSync("بيتحفظ…"); setTimeout(load, 2200); }
+  setSync("بيتحفظ…");
+  apiWrite("add=" + encodeURIComponent(amount) + "&dhikr=" + encodeURIComponent(p.key)).then(function(s){
+    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); }
     else {
       pending.push(item);
       localStorage.setItem("wird_pending", JSON.stringify(pending));
@@ -427,8 +435,8 @@ document.getElementById("setBtn").addEventListener("click", function(){
   paintCards(); paintLog();
   document.getElementById("manualNum").value = "";
   setSync("بيتحفظ…");
-  callApi(null, {action:"set", value: v}).then(function(ok){
-    if (ok) setTimeout(load, 2200);
+  apiWrite("set=" + encodeURIComponent(v)).then(function(s){
+    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); }
     else setSync("مفيش نت — جرب تاني");
   });
 });
