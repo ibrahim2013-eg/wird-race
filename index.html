@@ -156,11 +156,26 @@ tr.today td{background:#fbf7e8}
       <thead><tr><th style="text-align:right">اليوم</th><th id="th1">إبراهيم</th><th id="th2">عمار</th><th>الذكر</th></tr></thead>
       <tbody id="logBody"></tbody>
     </table>
+    <button id="yestCele" style="width:100%;margin-top:10px;background:#fff8e1;border:2px solid #ecdba0;color:#8a6f12;border-radius:14px;padding:10px;font-size:14.5px;font-weight:800">🎉 شوف احتفالية امبارح</button>
   </div>
 
   <div class="sync" id="syncLine"></div>
   <div class="me-out" id="meOut"></div>
   <div class="foot">«فَاذْكُرُونِي أَذْكُرْكُمْ» — الهدف ١٠٠٠٠ ذكر في اليوم</div>
+</div>
+
+<div class="overlay hide" id="celeOverlay">
+  <div class="pick" style="border-color:#c9a227">
+    <div style="font-size:40px;line-height:1.1">🎉</div>
+    <h3 id="celeTitle">…</h3>
+    <p id="celeSub" style="margin-bottom:6px"></p>
+    <div id="celeNums" style="font-size:15px;font-weight:800;color:#14513a;margin:2px 0 12px"></div>
+    <div style="background:#fff8e1;border:2px solid #ecdba0;border-radius:16px;padding:12px;text-align:center">
+      <div style="font-size:12.5px;color:#8a6f12;font-weight:800;margin-bottom:6px">دعاء</div>
+      <div id="celeDua" style="font-size:16px;line-height:1.9;font-weight:600;color:#2b3a31"></div>
+    </div>
+    <button id="celeClose">آمين 🤲</button>
+  </div>
 </div>
 
 <div class="overlay hide" id="editOverlay">
@@ -310,8 +325,10 @@ function setSync(msg){ document.getElementById("syncLine").textContent = msg || 
 function applyState(s){
   state = {today: s.today || todayKey(), days: s.days || [], totals: s.totals || {ibrahim:0,ammar:0}};
   if (s.plan) planOverride = s.plan;
+  if (s.dua && s.dua.one) dua = s.dua;
   localStorage.setItem("wird_state", JSON.stringify(state));
   paintAll();
+  maybeCelebrate();
 }
 
 function callApi(params, body){
@@ -436,6 +453,55 @@ document.addEventListener("visibilitychange", function(){ if (!document.hidden) 
 window.addEventListener("online", function(){ setSync("رجع النت — بزامن…"); load(); });
 setInterval(function(){ if (!document.hidden && email) load(); }, 25000);
 
+var dua = {
+  one: "اللهم لك الحمد حمدًا كثيرًا طيبًا مباركًا فيه، كما ينبغي لجلال وجهك وعظيم سلطانك. تقبّل منا هذا الذكر، واغفر لنا ما قصّرنا فيه، واجعلنا من الذاكرين الشاكرين، وأدم على قلوبنا حلاوة ذكرك، واجعل ألسنتنا رطبة بذكرك في كل حال، وارزقنا الإخلاص في القول والعمل، واجمعنا على طاعتك. اللهم آمين.",
+  both: "اللهم لك الحمد أن بلّغتنا هذا اليوم ووفّقتنا فيه لذكرك. اللهم اجمع بين قلوبنا على محبتك وطاعتك، واجعلنا إخوة فيك متعاونين على البر والتقوى، وبارك لنا في أعمارنا وأعمالنا، واغفر لنا ولوالدينا، واجعل هذا الذكر أنسًا لنا في قبورنا وشفيعًا لنا يوم نلقاك. اللهم آمين.",
+  none: "اللهم لا تحرمنا أجر ما ذكرناك به ولو كان قليلًا، واقبل منا القليل كما تقبل الكثير. اللهم اجعل ألسنتنا رطبة بذكرك في كل حال، واجعل لنا في كل يوم نصيبًا من ذكرك ولو كلمة، وافتح لنا أبواب طاعتك، وأعنا ولا تكلنا إلى أنفسنا، وارزقنا أن نبدأ من جديد بنية صادقة. اللهم آمين."
+};
+
+function showCelebration(dayKey, label){
+  var ib = dayCount(dayKey, "ibrahim"), am = dayCount(dayKey, "ammar");
+  var st = (ib >= TARGET && am >= TARGET) ? "both" : ((ib >= TARGET || am >= TARGET) ? "one" : "none");
+  var title, sub;
+  if (st === "both") { title = "مبروك للاتنين 🎉"; sub = "إبراهيم وعمار وصّلوا الهدف " + (label || "النهاردة"); }
+  else if (st === "one") {
+    var w = (ib >= TARGET) ? "إبراهيم" : "عمار";
+    title = "مبروك يا " + w + " 🎉";
+    sub = w + " وصّل الهدف " + (label || "النهاردة");
+  } else {
+    title = "كل ذكر محسوب 🤍";
+    sub = "لسه الهدف ما اتحققش " + (label || "النهاردة") + " — بكرة أحسن بإذن الله";
+  }
+  document.getElementById("celeTitle").textContent = title;
+  document.getElementById("celeSub").textContent = sub;
+  document.getElementById("celeNums").innerHTML = "إبراهيم: <b>" + arNum(ib) + "</b> · عمار: <b>" + arNum(am) + "</b> — من " + arNum(TARGET);
+  document.getElementById("celeDua").textContent = dua[st];
+  document.getElementById("celeOverlay").classList.remove("hide");
+  try { history.pushState({panel:"cele"}, ""); } catch(e) {}
+}
+
+function maybeCelebrate(){
+  var tk = state.today || todayKey();
+  var ib = dayCount(tk, "ibrahim"), am = dayCount(tk, "ammar");
+  var reached = (ib >= TARGET || am >= TARGET);
+  var late = (new Date().getHours() >= 21);
+  if (!reached && !late) return;
+  if (localStorage.getItem("cele_" + tk) === "1") return;
+  if (!reached && ib === 0 && am === 0) return;
+  localStorage.setItem("cele_" + tk, "1");
+  showCelebration(tk, "النهاردة");
+}
+
+document.getElementById("celeClose").addEventListener("click", function(){
+  document.getElementById("celeOverlay").classList.add("hide");
+  try { history.back(); } catch(e) {}
+});
+
+document.getElementById("yestCele").addEventListener("click", function(){
+  var d = new Date(); d.setDate(d.getDate() - 1);
+  showCelebration(todayKey(d), "امبارح");
+});
+
 function paintWeek(){
   var todayIdx = new Date().getDay();
   var html = "";
@@ -505,6 +571,8 @@ function closePanels(){
   if (p) p.classList.add("hide");
   var e = document.getElementById("editOverlay");
   if (e) e.classList.add("hide");
+  var c = document.getElementById("celeOverlay");
+  if (c) c.classList.add("hide");
 }
 
 // الرجوع ما يقفلش البرنامج: بنمسك زر الرجوع ونقفل بيه اللوحات بس
