@@ -95,6 +95,7 @@ tr.today td{background:#fbf7e8}
 .pick{background:var(--card);border-radius:22px;padding:18px 16px;max-width:420px;width:100%;text-align:center;border:3px solid var(--green)}
 .pick h3{margin:0 0 4px;font-size:20px;color:var(--green)}
 .pick p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.pick textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:16px;font-family:inherit;background:#fffdf7;color:var(--ink);text-align:right;margin-top:8px;resize:vertical}
 .pick input{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px 12px;font-size:17px;text-align:center;font-family:inherit;background:#fffdf7;color:var(--ink);direction:ltr}
 .pick button{display:block;width:100%;margin-top:10px;padding:15px;border-radius:16px;font-size:18px;font-weight:800;background:var(--green);color:#fff}
 .pick .err{color:#a13b2b;font-size:13px;font-weight:700;margin-top:8px;min-height:16px}
@@ -162,6 +163,18 @@ tr.today td{background:#fbf7e8}
   <div class="foot">«فَاذْكُرُونِي أَذْكُرْكُمْ» — الهدف ١٠٠٠٠ ذكر في اليوم</div>
 </div>
 
+<div class="overlay hide" id="editOverlay">
+  <div class="pick">
+    <h3 id="editTitle">تعديل ذكر اليوم</h3>
+    <p>اكتب اسم الذكر ونصه — بيتحفظ للاتنين</p>
+    <input id="editName" type="text" placeholder="اسم الذكر (مثال: الاستغفار)">
+    <textarea id="editTxt" rows="3" placeholder="نص الذكر"></textarea>
+    <button id="editSave">حفظ</button>
+    <button id="editCancel" style="background:#fff;color:#a13b2b;border:2px solid #e7c9c3">إلغاء</button>
+    <div class="err" id="editErr"></div>
+  </div>
+</div>
+
 <div class="overlay" id="loginOverlay">
   <div class="pick">
     <h3>الدخول</h3>
@@ -176,7 +189,7 @@ tr.today td{background:#fbf7e8}
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
 var TARGET = 10000;
 var NAMES = {ibrahim:"إبراهيم", ammar:"عمار"};
-var PLAN = {
+var PLAN_DEF = {
   6:{key:"sobhan", name:"سبحان الله وبحمده", txt:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", note:"مَن قالها في يوم مائة مرة حُطَّت خطاياه"},
   0:{key:"hawla", name:"لا حول ولا قوة إلا بالله", txt:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", note:"كنز من كنوز الجنة"},
   1:{key:"istighfar", name:"الاستغفار", txt:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note:"خير ما قلت أنا والنبيون من قبلي"},
@@ -196,7 +209,8 @@ var myAdds = [];
 
 function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
 function todayKey(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function planFor(d){ return PLAN[d.getDay()]; }
+var planOverride = {};
+function planFor(d){ var i=d.getDay(); var o=planOverride[i]||planOverride[String(i)]; if(o && o.txt) return {key:'custom', name:o.name||'ذكر اليوم', txt:o.txt, note:o.note||''}; return PLAN_DEF[i]; }
 
 function paintDate(){
   var now = new Date();
@@ -295,6 +309,7 @@ function setSync(msg){ document.getElementById("syncLine").textContent = msg || 
 
 function applyState(s){
   state = {today: s.today || todayKey(), days: s.days || [], totals: s.totals || {ibrahim:0,ammar:0}};
+  if (s.plan) planOverride = s.plan;
   localStorage.setItem("wird_state", JSON.stringify(state));
   paintAll();
 }
@@ -425,16 +440,53 @@ function paintWeek(){
   var todayIdx = new Date().getDay();
   var html = "";
   [6,0,1,2,3,4,5].forEach(function(idx){
-    var pl = PLAN[idx];
+    var pl = planFor(new Date(2024,0,7+idx));
     var isToday = (idx === todayIdx);
     html += '<div style="display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #f0e9d6;'+(isToday?'background:#fbf7e8;border-radius:10px':'')+'">'+
       '<div style="min-width:64px;font-weight:800;font-size:14px;color:'+(isToday?'#14513a':'#6b6a5e')+'">'+WEEK[idx]+(isToday?' •':'')+'</div>'+
       '<div style="flex:1;font-size:14px;font-weight:700;color:#2b3a31">'+pl.name.replace(' — الصيغة الإبراهيمية','')+'</div>'+
       (isToday?'<div style="font-size:12px;font-weight:800;color:#14513a;background:#e6f1ea;border-radius:999px;padding:2px 8px">النهاردة</div>':'')+
+      '<button class="editDay" data-day="'+idx+'" style="background:#e6f1ea;color:#14513a;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800">✎</button>'+
       '</div>';
   });
   document.getElementById("weekList").innerHTML = html;
 }
+
+var editDay = null;
+function openEditor(idx){
+  editDay = idx;
+  var pl = planFor(new Date(2024,0,7+idx));
+  document.getElementById("editTitle").textContent = "تعديل ذكر " + WEEK[idx];
+  document.getElementById("editName").value = pl.name.replace(" — الصيغة الإبراهيمية","");
+  document.getElementById("editTxt").value = pl.txt;
+  document.getElementById("editErr").textContent = "";
+  document.getElementById("editOverlay").classList.remove("hide");
+  try { history.pushState({panel:"edit"}, ""); } catch(e) {}
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest(".editDay");
+  if (b) openEditor(parseInt(b.getAttribute("data-day"),10));
+});
+document.getElementById("editCancel").addEventListener("click", function(){
+  document.getElementById("editOverlay").classList.add("hide");
+  try { history.back(); } catch(e) {}
+});
+document.getElementById("editSave").addEventListener("click", function(){
+  var nm = String(document.getElementById("editName").value || "").trim();
+  var tx = String(document.getElementById("editTxt").value || "").trim();
+  if (!tx) { document.getElementById("editErr").textContent = "اكتب نص الذكر الأول"; return; }
+  document.getElementById("editErr").textContent = "بيتحفظ…";
+  callApi(null, {action:"setplan", day: editDay, name: nm, txt: tx, note:""}).then(function(ok){
+    if (ok) {
+      document.getElementById("editOverlay").classList.add("hide");
+      setSync("اتحفظ ✓");
+      setTimeout(load, 2000);
+      try { history.back(); } catch(e) {}
+    } else {
+      document.getElementById("editErr").textContent = "مفيش نت — جرب تاني";
+    }
+  });
+});
 
 document.getElementById("weekBtn").addEventListener("click", function(){
   var p = document.getElementById("weekPanel");
@@ -451,6 +503,8 @@ document.getElementById("weekBtn").addEventListener("click", function(){
 function closePanels(){
   var p = document.getElementById("weekPanel");
   if (p) p.classList.add("hide");
+  var e = document.getElementById("editOverlay");
+  if (e) e.classList.add("hide");
 }
 
 // الرجوع ما يقفلش البرنامج: بنمسك زر الرجوع ونقفل بيه اللوحات بس
