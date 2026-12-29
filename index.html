@@ -16,12 +16,13 @@
   --ib:#14513a; --am:#8a5a12;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+html{height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+html,body{margin:0;padding:0;max-width:100%;width:100%}
 body{
   background:var(--bg); color:var(--ink);
   font-family:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
   font-size:18px; line-height:1.45;
-  padding:0 0 16px; overscroll-behavior:none;
+  padding:0 0 16px; min-height:100%; overflow-x:clip;
 }
 .wrap{max-width:620px;margin:0 auto;padding:10px 12px 0}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -90,7 +91,7 @@ tr.today td{background:#fbf7e8}
 .me-out button{color:#a13b2b;font-weight:800;font-size:12px;text-decoration:underline}
 
 /* login */
-.overlay{position:fixed;inset:0;background:rgba(20,40,30,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay{position:fixed;inset:0;background:rgba(20,40,30,.6);display:flex;align-items:flex-start;justify-content:center;padding:16px;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .pick{background:var(--card);border-radius:22px;padding:18px 16px;max-width:420px;width:100%;text-align:center;border:3px solid var(--green)}
 .pick h3{margin:0 0 4px;font-size:20px;color:var(--green)}
 .pick p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
@@ -437,11 +438,32 @@ function paintWeek(){
 
 document.getElementById("weekBtn").addEventListener("click", function(){
   var p = document.getElementById("weekPanel");
-  if (p.classList.contains("hide")) { paintWeek(); p.classList.remove("hide"); }
-  else p.classList.add("hide");
+  if (p.classList.contains("hide")) {
+    paintWeek();
+    p.classList.remove("hide");
+    try { history.pushState({panel:"week"}, ""); } catch(e) {}
+  } else {
+    p.classList.add("hide");
+    try { history.back(); } catch(e) {}
+  }
+});
+
+function closePanels(){
+  var p = document.getElementById("weekPanel");
+  if (p) p.classList.add("hide");
+}
+
+// الرجوع ما يقفلش البرنامج: بنمسك زر الرجوع ونقفل بيه اللوحات بس
+function keepAppOpen(){
+  try { history.pushState({app:1}, ""); } catch(e) {}
+}
+window.addEventListener("popstate", function(){
+  closePanels();
+  keepAppOpen();
 });
 
 (function init(){
+  keepAppOpen();
   paintDate(); paintDhikr();
   var cached = localStorage.getItem("wird_state");
   if (cached) { try { state = JSON.parse(cached); } catch(e){} }
