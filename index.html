@@ -383,7 +383,13 @@ function load(){
   if (!email) return Promise.resolve();
   return callApi().then(function(s){
     if (!s) { setSync("مفيش نت — الأرقام محفوظة على الموبايل وهتترفع لما يرجع"); return; }
-    if (s.ok === false && s.err === "auth") { askLogin("الإيميل ده مش مسموح"); return; }
+    if (s.ok === false && s.err === "auth") {
+      email = ""; me = "";
+      localStorage.removeItem("wird_email"); localStorage.removeItem("wird_me");
+      paintMe();
+      askLogin(s.msg || "الإيميل ده مش مسموح — سجّل إيميلك الأول");
+      return;
+    }
     applyState(s);
     setSync("متزامن ✓");
     flush();
@@ -393,33 +399,54 @@ function load(){
 function flush(){
   if (!pending.length) return;
   var item = pending[0];
-  callApi(null, item).then(function(ok){
-    if (ok) { pending.shift(); localStorage.setItem("wird_pending", JSON.stringify(pending)); flush(); }
+  var q = (item.action === "set")
+    ? ("set=" + encodeURIComponent(item.amount) + (item.person ? ("&person=" + item.person) : "") + (item.day ? ("&day=" + item.day) : ""))
+    : ("add=" + encodeURIComponent(item.amount) + "&dhikr=" + encodeURIComponent(item.dhikr || ""));
+  apiWrite(q).then(function(s){
+    if (s && s.ok) {
+      pending.shift(); localStorage.setItem("wird_pending", JSON.stringify(pending));
+      applyState(s); flush(); return;
+    }
+    if (s && s.ok === false && s.err === "auth") {
+      pending.shift(); localStorage.setItem("wird_pending", JSON.stringify(pending));
+      setSync(s.msg || "سجّل إيميلك الأول");
+      askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
+      return;
+    }
   });
 }
 
 function add(amount, fromManual){
-  if (!me) return;
+  if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
   var tk = todayKey();
   var p = planFor(new Date());
   var found = null;
   for (var i=0;i<state.days.length;i++) if (state.days[i].d === tk) found = state.days[i];
   if (!found) { found = {d:tk, ibrahim:0, ammar:0}; state.days.push(found); }
-  found[me] = Math.max(0, (found[me]||0) + amount);
+  var prevFound = found[me] || 0;
+  var prevTotal = state.totals[me] || 0;
+  found[me] = Math.max(0, prevFound + amount);
   state.today = tk;
-  state.totals[me] = Math.max(0, (state.totals[me]||0) + amount);
+  state.totals[me] = Math.max(0, prevTotal + amount);
   paintCards(); paintLog();
-  if (amount > 0) { myAdds.push(amount); document.getElementById("undoBtn").disabled = false; }
+  var pushedUndo = false;
+  if (amount > 0) { myAdds.push(amount); pushedUndo = true; document.getElementById("undoBtn").disabled = false; }
 
   var item = {action:"add", amount: amount, dhikr: p.key, day: tk, ts: new Date().toISOString()};
   setSync("بيتحفظ…");
   apiWrite("add=" + encodeURIComponent(amount) + "&dhikr=" + encodeURIComponent(p.key)).then(function(s){
-    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); }
-    else {
-      pending.push(item);
-      localStorage.setItem("wird_pending", JSON.stringify(pending));
-      setSync("مفيش نت — الرقم محفوظ على الموبايل وهيتزامن لوحده");
+    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); return; }
+    if (s && s.ok === false && s.err === "auth") {
+      found[me] = prevFound; state.totals[me] = prevTotal;
+      if (pushedUndo) { myAdds.pop(); if (!myAdds.length) document.getElementById("undoBtn").disabled = true; }
+      paintCards(); paintLog();
+      setSync(s.msg || "سجّل إيميلك الأول");
+      askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
+      return;
     }
+    pending.push(item);
+    localStorage.setItem("wird_pending", JSON.stringify(pending));
+    setSync("مفيش نت — الرقم محفوظ على الموبايل وهيتزامن لوحده");
   });
 }
 
@@ -449,21 +476,30 @@ function readManual(){
 document.getElementById("setBtn").addEventListener("click", function(){
   var v = readManual();
   if (v === null) return;
+  if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
   if (v < 0) v = 0;
   var tk = todayKey();
   var found = null;
   for (var i=0;i<state.days.length;i++) if (state.days[i].d === tk) found = state.days[i];
   if (!found) { found = {d:tk, ibrahim:0, ammar:0}; state.days.push(found); }
   var prev = found[me] || 0;
+  var prevTot = state.totals[me] || 0;
   found[me] = v;
   state.today = tk;
-  state.totals[me] = Math.max(0, (state.totals[me]||0) + (v - prev));
+  state.totals[me] = Math.max(0, prevTot + (v - prev));
   paintCards(); paintLog();
   document.getElementById("manualNum").value = "";
   setSync("بيتحفظ…");
   apiWrite("set=" + encodeURIComponent(v)).then(function(s){
-    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); }
-    else setSync("مفيش نت — جرب تاني");
+    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); return; }
+    if (s && s.ok === false && s.err === "auth") {
+      found[me] = prev; state.totals[me] = prevTot;
+      paintCards(); paintLog();
+      setSync(s.msg || "سجّل إيميلك الأول");
+      askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
+      return;
+    }
+    setSync("مفيش نت — جرب تاني");
   });
 });
 
@@ -611,8 +647,9 @@ document.getElementById("daySave").addEventListener("click", function(){
     }
     var j = jobs[i++];
     apiWrite("set=" + encodeURIComponent(j.v) + "&person=" + j.p + "&day=" + k).then(function(s){
-      if (s && s.ok) { last = s; next(); }
-      else { document.getElementById("dayErr").textContent = "مفيش نت — جرب تاني"; }
+      if (s && s.ok) { last = s; next(); return; }
+      document.getElementById("dayErr").textContent = (s && s.msg) ? s.msg : "مفيش نت — جرب تاني";
+      if (s && s.ok === false && s.err === "auth") askLogin(s.msg || "سجّل إيميلك الأول");
     });
   }
   next();
