@@ -512,7 +512,7 @@ table th,table td{border-color:var(--edge)}
     <table><thead><tr><th>اليوم</th><th>إبراهيم</th><th>عمار</th></tr></thead><tbody id="logBody"></tbody></table>
   </div>
 
-  <div style="font-size:12px;color:#8fb3aa;font-weight:800;margin:-4px 0 10px">الأرقام اللي قبل تبديل الجدول محفوظة زي ما هي — الحكم على الهدف بيبدأ من بكرة.</div>
+  <div style="font-size:12px;color:#8fb3aa;font-weight:800;margin:-4px 0 10px">كل يوم بيتحسب على هدفه من جدوله، وأي رقم اتسجّل قبل كده محفوظ زي ما هو.</div>
 
   <div class="foot">
     «فَاذْكُرُونِي أَذْكُرْكُمْ» — لكل يوم ذكره ومقداره، والحساب على جدول الأسبوع.
@@ -596,11 +596,24 @@ var pending = JSON.parse(localStorage.getItem("wr_pending") || "[]");
 
 function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
 function todayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-function planFor(dk) { var d = dk ? new Date(dk + "T12:00:00") : new Date(); return PLAN_DEF[d.getDay()]; }
+var OLD_PLAN = {
+  6: { name: "الاستغفار", target: 10000 },
+  0: { name: "الصلاة على النبي ﷺ", target: 1000 },
+  1: { name: "سبحان الله", target: 10000 },
+  2: { name: "الحمد لله", target: 10000 },
+  3: { name: "تاج الذكر", target: 1000 },
+  4: { name: "الله أكبر", target: 10000 },
+  5: { name: "لا حول ولا قوة إلا بالله", target: 10000 }
+};
+function planFor(dk) {
+  var d = dk ? new Date(dk + "T12:00:00") : new Date();
+  if (dk && dk <= MIXED_DAY) return OLD_PLAN[d.getDay()] || PLAN_DEF[d.getDay()];
+  return PLAN_DEF[d.getDay()];
+}
 function dayTarget(dk) { var p = planFor(dk); return (p && p.target) || 10000; }
-function isMixedDay(dk) { return (dk || state.today || todayKey()) === MIXED_DAY; }
+function isMixedDay(dk) { return (dk || curDay()) === MIXED_DAY; }
 function dayObj(dk) { for (var i = 0; i < state.days.length; i++) if (state.days[i].d === dk) return state.days[i]; return null; }
-function dayCount(p, dk) { var o = dayObj(dk || state.today || todayKey()); return o ? (Number(o[p]) || 0) : 0; }
+function dayCount(p, dk) { var o = dayObj(dk || curDay()); return o ? (Number(o[p]) || 0) : 0; }
 function setSync(t) { var el = document.getElementById("syncLine"); if (el) el.textContent = t || ""; }
 function toast(t) { var el = document.getElementById("toast"); document.getElementById("toastT").textContent = t; el.classList.remove("hide"); clearTimeout(window.__tt); window.__tt = setTimeout(function () { el.classList.add("hide"); }, 2600); }
 
@@ -620,11 +633,25 @@ function api(q) {
   var url = API + "?api=1&email=" + encodeURIComponent(email) + "&" + q + "&t=" + Date.now();
   return fetch(url, { method: "GET", redirect: "follow", cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return null; });
 }
+/* كل الكتابات بتتصفّ في طابور واحد، ورد السيرفر ما ينزلش على الشاشة لو حصلت كتابة بعده */
+var writeChain = Promise.resolve(), writeSeq = 0, inflight = 0, dayLock = "";
+function curDay() { return dayLock || state.today || todayKey(); }
+function qwrite(q) {
+  writeSeq++; inflight++;
+  writeChain = writeChain.then(function () {
+    return api(q).then(function (s) { inflight--; return s; });
+  });
+  return writeChain;
+}
 function load() {
   if (!email) return Promise.resolve();
+  if (inflight > 0) { setTimeout(function () { try { load(); } catch (e) { } }, 1200); return Promise.resolve(); }
+  var seq0 = writeSeq;
   return api("ping=1").then(function (s) {
     if (!s) { setSync("مفيش نت — بيحاول لوحده"); paintAll(); return; }
     if (s.ok === false && s.err === "auth") { email = ""; me = ""; localStorage.removeItem("wr_email"); localStorage.removeItem("wr_me"); paintAll(); askLogin(s.msg || "الإيميل ده مش مسموح"); return; }
+    /* الرد ده اتبعت قبل كتابة أحدث؟ ما ينزلش على الشاشة */
+    if (seq0 !== writeSeq || inflight > 0) { setTimeout(function () { try { load(); } catch (e) { } }, 1500); return; }
     applyState(s);
     reapplyPending();
     setSync("متزامن ✓");
@@ -632,7 +659,9 @@ function load() {
 }
 function applyState(s) {
   if (!s || s.ok === false) return;
-  state.today = s.today || state.today;
+  /* اليوم بيتثبّت أول ما الصفحة تفتح — ما بيتغيّرش في نص العدّ */
+  if (!dayLock) { dayLock = s.today || state.today || todayKey(); }
+  state.today = dayLock;
   if (Array.isArray(s.days)) state.days = s.days;
   if (s.totals) state.totals = s.totals;
   if (s.dua) state.dua = s.dua;
@@ -643,7 +672,7 @@ function reapplyPending() {
   if (!pending.length || !me) return;
   var item = pending.shift();
   try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { }
-  api("add=" + encodeURIComponent(item.amount) + "&dhikr=" + encodeURIComponent(item.dhikr)).then(function (s) {
+  api("add=" + encodeURIComponent(item.amount) + "&dhikr=" + encodeURIComponent(item.dhikr) + (item.day ? ("&day=" + encodeURIComponent(item.day)) : "")).then(function (s) {
     if (s && s.ok) { applyState(s); if (pending.length) reapplyPending(); }
   });
 }
@@ -668,7 +697,7 @@ function figHtml(id, st) {
   return '<span class="fig"><img src="' + charImg(id, st) + '" alt="' + CHARS[id].nm + '" loading="eager" decoding="async">' + crown + "</span>";
 }
 function paintArena() {
-  var tk = state.today || todayKey();
+  var tk = curDay();
   var ib = dayCount("ibrahim", tk), am = dayCount("ammar", tk);
   var g = dayTarget(tk);
   var mixed = isMixedDay(tk);
@@ -700,7 +729,7 @@ function paintArena() {
 }
 function paintCard() {
   var host = document.getElementById("cards");
-  var tk = state.today || todayKey();
+  var tk = curDay();
   var p = planFor(tk);
   var mixed = isMixedDay(tk);
   var v = me ? dayCount(me, tk) : 0;
@@ -709,7 +738,7 @@ function paintCard() {
   var head = '<div class="dhead"><div class="t">' + p.name + '</div><div class="c">' + arNum(v) + "<small>" + (mixed ? "مسجّل النهاردة" : "من " + arNum(g)) + "</small></div></div>";
   var bar = '<div class="dbar"><i style="width:' + pct + '%"></i></div>';
   var txt = '<div class="dtxt">' + p.txt + "</div>";
-  var note = mixed ? '<div style="font-size:12.5px;color:#9fb8b0;font-weight:800;margin:2px 0 8px">النهاردة اتسجّل على الذكر القديم — من بكرة الحساب على الجدول الجديد</div>' : "";
+  var note = "";
   var add = '<div class="addrow"><button data-add="1">+١</button><button data-add="10">+١٠</button><button data-add="100">+١٠٠</button></div>' +
     '<div class="addrow minus"><button data-add="-1">-١</button><button data-add="-10">-١٠</button><button data-add="-100">-١٠٠</button></div>' +
     '<div class="manrow"><input id="mnum" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم"><button class="inc" data-man="inc">زوّد</button><button class="set" data-man="set">خلّي العدّاد =</button><button class="undo" data-man="undo">ارجع خطوة</button></div>';
@@ -719,18 +748,11 @@ function dayOutcome(d, ib, am) {
   /* اليوم اللي لسه مخلصش مفيش عليه حكم */
   if (d >= (state.today || todayKey())) return "";
   var g = dayTarget(d);
-  var known = (d > MIXED_DAY);          /* من بكرة الذكر والهدف معروفين */
-  if (known) {
-    var ibOk = ib >= g, amOk = am >= g;
-    if (ibOk && amOk) return ib === am ? "تعادلوا" : (ib > am ? "إبراهيم كسب" : "عمار كسب");
-    if (ibOk) return "إبراهيم كسب";
-    if (amOk) return "عمار كسب";
-    return "محدش كمّل";
-  }
-  /* أيام الجدول القديم: الهدف مش معروف، فالحكم على الأرقام بس */
-  if (ib === 0 && am === 0) return "";
-  if (ib === am) return "تعادلوا";
-  return ib > am ? "إبراهيم كسب" : "عمار كسب";
+  var ibOk = ib >= g, amOk = am >= g;
+  if (ibOk && amOk) return ib === am ? "تعادلوا" : (ib > am ? "إبراهيم كسب" : "عمار كسب");
+  if (ibOk) return "إبراهيم كسب";
+  if (amOk) return "عمار كسب";
+  return "محدش كمّل";
 }
 
 function paintDays() {
@@ -742,20 +764,17 @@ function paintDays() {
   sorted.forEach(function (o) {
     var d = new Date(o.d + "T12:00:00");
     var lbl = wd[d.getDay()] + " " + arNum(d.getDate()) + "/" + arNum(d.getMonth() + 1);
-    var mixed = (o.d === MIXED_DAY);
-    var legacy = (o.d <= MIXED_DAY);          /* أيام قبل تبديل الجدول: الأرقام محفوظة، والحكم بيتحسب من بكرة */
     var p = planFor(o.d);
-    var dh = mixed ? "الذكر القديم" : (legacy ? "" : p.name.split(" —")[0]);
+    var dh = p.name.split(" —")[0];
     var ib = Number(o.ibrahim) || 0, am = Number(o.ammar) || 0;
     var g = dayTarget(o.d);
-    var ibOk = !legacy && ib >= g, amOk = !legacy && am >= g;
+    var ibOk = ib >= g, amOk = am >= g;
     var out = dayOutcome(o.d, ib, am);
-    var dhLine = dh || "الذكر مش معروف";
     rows += '<tr' + (o.d === (state.today || todayKey()) ? ' class="today"' : "") + ">" +
-      '<td class="d">' + lbl + (mixed ? '<small style="display:block;font-size:10px;font-weight:800;color:#ffd85e;margin-top:2px">يوم تبديل الجدول</small>' : "") + "</td>" +
+      '<td class="d">' + lbl + "</td>" +
       "<td>" + (ibOk ? '<span class="num">' + arNum(ib) + " ✓</span>" : arNum(ib)) + "</td>" +
       "<td>" + (amOk ? '<span class="num">' + arNum(am) + " ✓</span>" : arNum(am)) + "</td></tr>" +
-      '<tr class="subrow"><td colspan="3">' + dhLine + (out ? " · <b>" + out + "</b>" : "") + "</td></tr>";
+      '<tr class="subrow"><td colspan="3">' + dh + (out ? " · <b>" + out + "</b>" : "") + "</td></tr>";
   });
   tb.innerHTML = rows;
 }
@@ -764,7 +783,7 @@ function paintAll() { try { paintHeader(); } catch (e) { } try { paintArena(); }
 /* ---------- actions ---------- */
 function add(amount) {
   if (!email || !me) { askLogin("سجّل إيميلك الأول"); return; }
-  var tk = state.today || todayKey();
+  var tk = curDay();
   var o = dayObj(tk);
   if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
   var prev = Number(o[me]) || 0;
@@ -775,9 +794,9 @@ function add(amount) {
   paintArena(); paintCard(); sTap();
   setSync("بيتحفظ…");
   var p = planFor(tk);
-  api("add=" + encodeURIComponent(next - prev) + "&dhikr=" + encodeURIComponent(p.key)).then(function (s) {
+  qwrite("add=" + encodeURIComponent(next - prev) + "&dhikr=" + encodeURIComponent(p.key) + "&day=" + encodeURIComponent(tk)).then(function (s) {
     if (s && s.ok) {
-      applyState(s);
+      if (inflight === 0) applyState(s);
       /* لو السيرفر لسه مش شايف الزيادة، منزّلش الرقم على الشاشة */
       var now = dayCount(me, tk);
       if (now < next) {
@@ -790,19 +809,19 @@ function add(amount) {
       }
       setSync("متزامن ✓");
     }
-    else { pending.push({ amount: next - prev, dhikr: p.key }); try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { } setSync("مفيش نت — الرقم محفوظ على الموبايل"); }
+    else { pending.push({ amount: next - prev, dhikr: p.key, day: tk }); try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { } setSync("مفيش نت — الرقم محفوظ على الموبايل"); }
   });
 }
 function setVal(v) {
   if (!email || !me) { askLogin("سجّل إيميلك الأول"); return; }
   setSync("بيتحفظ…");
-  api("set=" + encodeURIComponent(v) + "&person=" + me).then(function (s) { if (s && s.ok) { applyState(s); setSync("متزامن ✓"); } else setSync("مش عارف أحفظ"); });
+  qwrite("set=" + encodeURIComponent(v) + "&person=" + me + "&day=" + encodeURIComponent(curDay())).then(function (s) { if (s && s.ok) { if (inflight === 0) applyState(s); setSync("متزامن ✓"); } else setSync("مش عارف أحفظ"); });
 }
 
 /* ---------- celebration ---------- */
 function maybeCelebrate() {
   if (!me || isMixedDay()) return;
-  var tk = state.today || todayKey();
+  var tk = curDay();
   var g = dayTarget(tk);
   var ib = dayCount("ibrahim", tk), am = dayCount("ammar", tk);
   if (ib < g && am < g) return;
@@ -839,7 +858,7 @@ document.getElementById("weekClose").addEventListener("click", function () { doc
 /* ---------- big counter screen (same as Hagar's build) ---------- */
 var cntOpen = false;
 function paintCounter() {
-  var tk = state.today || todayKey();
+  var tk = curDay();
   var p = planFor(tk);
   var mixed = isMixedDay(tk);
   var v = me ? dayCount(me, tk) : 0;
@@ -847,7 +866,7 @@ function paintCounter() {
   var t = document.getElementById("cntTitle");
   if (!t) return;
   t.textContent = p.name;
-  document.getElementById("cntSub").textContent = mixed ? "يوم تبديل الجدول — من بكرة الحساب على الجدول الجديد" : ("النهاردة · الهدف " + arNum(g));
+  document.getElementById("cntSub").textContent = "النهاردة · الهدف " + arNum(g);
   var el = document.getElementById("cntNum");
   el.textContent = arNum(v);
   var digits = String(arNum(v)).length;
