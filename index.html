@@ -386,7 +386,7 @@ function load(){
     if (s.ok === false && s.err === "auth") {
       email = ""; me = "";
       localStorage.removeItem("wird_email"); localStorage.removeItem("wird_me");
-      paintMe();
+      paintAll();
       askLogin(s.msg || "الإيميل ده مش مسموح — سجّل إيميلك الأول");
       return;
     }
