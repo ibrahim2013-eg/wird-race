@@ -744,7 +744,20 @@ function add(amount) {
   setSync("بيتحفظ…");
   var p = planFor(tk);
   api("add=" + encodeURIComponent(next - prev) + "&dhikr=" + encodeURIComponent(p.key)).then(function (s) {
-    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); }
+    if (s && s.ok) {
+      applyState(s);
+      /* لو السيرفر لسه مش شايف الزيادة، منزّلش الرقم على الشاشة */
+      var now = dayCount(me, tk);
+      if (now < next) {
+        var o2 = dayObj(tk);
+        if (!o2) { o2 = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o2); }
+        o2[me] = next;
+        state.totals[me] = Math.max(Number(state.totals[me]) || 0, (Number(state.totals[me]) || 0) + (next - now));
+        paintArena(); paintCard();
+        setTimeout(function () { try { load(); } catch (e) { } }, 1600);
+      }
+      setSync("متزامن ✓");
+    }
     else { pending.push({ amount: next - prev, dhikr: p.key }); try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { } setSync("مفيش نت — الرقم محفوظ على الموبايل"); }
   });
 }
