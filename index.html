@@ -504,6 +504,8 @@ table th,table td{border-color:var(--edge)}
     <table><thead><tr><th>اليوم</th><th>إبراهيم</th><th>عمار</th><th>الذكر</th></tr></thead><tbody id="logBody"></tbody></table>
   </div>
 
+  <div style="font-size:12px;color:#8fb3aa;font-weight:800;margin:-4px 0 10px">الأرقام اللي قبل تبديل الجدول محفوظة زي ما هي — الحكم على الهدف بيبدأ من بكرة.</div>
+
   <div class="foot">
     «فَاذْكُرُونِي أَذْكُرْكُمْ» — لكل يوم ذكره ومقداره، والحساب على جدول الأسبوع.
   </div>
@@ -547,9 +549,9 @@ table th,table td{border-color:var(--edge)}
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
-var WHO = { ibrahim: "ken", ammar: "guile" };
-var CHARS = { ken: { id: "ken", nm: "Ken", c: "#e2574c" }, guile: { id: "guile", nm: "Guile", c: "#4a9be2" } };
-var WIN = { ken: 1, guile: 1 }, LOSE = { ken: 1, guile: 1 };
+var WHO = { ibrahim: "ryu", ammar: "guile" };
+var CHARS = { ryu: { id: "ryu", nm: "Ryu", c: "#e2574c" }, guile: { id: "guile", nm: "Guile", c: "#4a9be2" } };
+var WIN = { ryu: 1, guile: 1 }, LOSE = { ryu: 1, guile: 1 };
 var FULL = "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ";
 var PLAN_DEF = {
   6: { key: "sobhan", name: "سبحان الله", target: 10000, txt: "سُبْحَانَ اللَّهِ", note: "كلمتان خفيفتان على اللسان" },
@@ -699,11 +701,12 @@ function paintDays() {
     var d = new Date(o.d + "T12:00:00");
     var lbl = wd[d.getDay()] + " " + arNum(d.getDate()) + "/" + arNum(d.getMonth() + 1);
     var mixed = (o.d === MIXED_DAY);
+    var legacy = (o.d <= MIXED_DAY);          /* أيام قبل تبديل الجدول: الأرقام محفوظة، والحكم بيتحسب من بكرة */
     var p = planFor(o.d);
-    var dh = mixed ? "الذكر القديم" : p.name.split(" —")[0];
+    var dh = mixed ? "الذكر القديم" : (legacy ? "" : p.name.split(" —")[0]);
     var ib = Number(o.ibrahim) || 0, am = Number(o.ammar) || 0;
     var g = dayTarget(o.d);
-    var ibOk = !mixed && ib >= g, amOk = !mixed && am >= g;
+    var ibOk = !legacy && ib >= g, amOk = !legacy && am >= g;
     rows += '<tr' + (o.d === (state.today || todayKey()) ? ' class="today"' : "") + ">" +
       '<td class="d">' + lbl + (mixed ? '<small style="display:block;font-size:10px;font-weight:800;color:#ffd85e;margin-top:2px">يوم تبديل الجدول</small>' : "") + "</td>" +
       "<td>" + (ibOk ? '<span class="num">' + arNum(ib) + " ✓</span>" : arNum(ib)) + "</td>" +
