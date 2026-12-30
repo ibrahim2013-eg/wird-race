@@ -234,7 +234,7 @@ var TARGET = 10000;
 var NAMES = {ibrahim:"إبراهيم", ammar:"عمار"};
 var PLAN_DEF = {
   6:{key:"istighfar", name:"الاستغفار", target:10000, txt:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note:"خير ما قلت أنا والنبيون من قبلي"},
-  0:{key:"salawat", name:"الصلاة على النبي ﷺ", target:1000, txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", note:"الصيغة الإبراهيمية"},
+  0:{key:"salawat", name:"الصلاة على النبي ﷺ — الصيغة الإبراهيمية: اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", target:1000, txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", note:"الصيغة الإبراهيمية"},
   1:{key:"sobhan", name:"سبحان الله", target:10000, txt:"سُبْحَانَ اللَّهِ", note:"كلمتان خفيفتان على اللسان"},
   2:{key:"hamd", name:"الحمد لله", target:10000, txt:"الْحَمْدُ لِلَّهِ", note:"الحمد لله تملأ الميزان"},
   3:{key:"taj", name:"تاج الذكر", target:10000, txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", note:"تاج الذكر"},
@@ -678,7 +678,7 @@ function paintWeek(){
     var isToday = (idx === todayIdx);
     html += '<div style="display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #f0e9d6;'+(isToday?'background:#fbf7e8;border-radius:10px':'')+'">'+
       '<div style="min-width:64px;font-weight:800;font-size:14px;color:'+(isToday?'#14513a':'#6b6a5e')+'">'+WEEK[idx]+(isToday?' •':'')+'</div>'+
-      '<div style="flex:1;font-size:14px;font-weight:700;color:#2b3a31">'+pl.name.replace(' — الصيغة الإبراهيمية','')+'<small style="display:block;font-size:12px;font-weight:800;color:#6b6a5e;margin-top:2px">'+arNum(pl.target||TARGET)+' ذكر</small></div>'+
+      '<div style="flex:1;font-size:14px;font-weight:700;color:#2b3a31">'+pl.name+'<small style="display:block;font-size:12px;font-weight:800;color:#6b6a5e;margin-top:2px">'+arNum(pl.target||TARGET)+' ذكر</small></div>'+
       (isToday?'<div style="font-size:12px;font-weight:800;color:#14513a;background:#e6f1ea;border-radius:999px;padding:2px 8px">النهاردة</div>':'')+
       '<button class="editDay" data-day="'+idx+'" style="background:#e6f1ea;color:#14513a;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800">✎</button>'+
       '</div>';
