@@ -638,9 +638,10 @@ var writeChain = Promise.resolve(), writeSeq = 0, inflight = 0, dayLock = "";
 function curDay() { return dayLock || state.today || todayKey(); }
 function qwrite(q) {
   writeSeq++; inflight++;
+  /* الطابور ما ينكسرش أبدًا */
   writeChain = writeChain.then(function () {
-    return api(q).then(function (s) { inflight--; return s; });
-  });
+    return api(q).then(function (s) { return s; }, function () { return null; }).then(function (s) { inflight--; return s; });
+  }).catch(function () { inflight = 0; return null; });
   return writeChain;
 }
 function load() {
@@ -729,6 +730,16 @@ function paintArena() {
 }
 function paintCard() {
   var host = document.getElementById("cards");
+  /* لو الكارت موجود، بنحدّث الأرقام مكانها بدل ما نعيد بناءه — الإصبع ما يقعش على زرار بيتشال */
+  if (host.querySelector(".dcard")) {
+    var tk0 = curDay(), p0 = planFor(tk0), v0 = me ? dayCount(me, tk0) : 0, g0 = p0.target;
+    var c0 = host.querySelector(".dcard .dhead .c");
+    if (c0) c0.innerHTML = arNum(v0) + "<small>من " + arNum(g0) + "</small>";
+    var b0 = host.querySelector(".dcard .dbar i");
+    if (b0) b0.style.width = (g0 ? Math.min(100, Math.round(v0 * 100 / g0)) : 0) + "%";
+    if (cntOpen) { try { paintCounter(); } catch (e) { } }
+    return;
+  }
   var tk = curDay();
   var p = planFor(tk);
   var mixed = isMixedDay(tk);
