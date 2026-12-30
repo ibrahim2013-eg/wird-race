@@ -455,15 +455,10 @@ table th,table td{border-color:var(--edge)}
 .pct{font-size:12.5px;font-weight:900;color:#cfe3da;min-width:38px;text-align:center}
 #pickCharBtn{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:12;width:44px;height:44px;padding:0;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,216,94,.05);border:1px solid rgba(255,216,94,.22);-webkit-tap-highlight-color:transparent}#pickCharBtn svg{width:22px;height:22px;display:block;opacity:.85}#pickCharBtn:active{background:rgba(255,216,94,.16)}
 
-/* كل صورة ليها كانفس مختلف، فبنكبّرها بمقدار محسوب عشان الاتنين يقفوا بنفس الطول على نفس الأرضية */
-.figbox .fig img{object-fit:contain !important;object-position:center bottom !important;transform-origin:center bottom}
-.figbox.win .fig img{object-fit:contain !important}
-#figIb .fig img{transform:scale(.99)}
-#figIb.win .fig img{transform:scale(1.01)}
-#figIb.lose .fig img{transform:scale(.98)}
-#figAm .fig img{transform:scale(1.13)}
-#figAm.win .fig img{transform:scale(1.45)}
-#figAm.lose .fig img{transform:scale(.96)}
+/* كل صورة ليها كانفس مختلف: بنملا الارتفاع ونسيب العرض على قد الصورة، فالرسمة تبان بنفس الطول */
+.figbox{display:flex;align-items:flex-end;justify-content:center}
+.figbox .fig{height:100%;display:flex;align-items:flex-end;justify-content:center}
+.figbox .fig img{height:100% !important;width:auto !important;max-width:none !important;object-fit:contain !important;object-position:center bottom !important;transform:none !important}
 </style>
 </head>
 <body>
@@ -653,7 +648,7 @@ function charImg(id, st) {
 }
 function figHtml(id, st) {
   var crown = (st === "win") ? '<b class="crown">👑</b>' : "";
-  return '<span class="fig"><img src="' + charImg(id, st) + '" alt="' + CHARS[id].nm + '" loading="lazy" decoding="async">' + crown + "</span>";
+  return '<span class="fig"><img src="' + charImg(id, st) + '" alt="' + CHARS[id].nm + '" loading="eager" decoding="async">' + crown + "</span>";
 }
 function paintArena() {
   var tk = state.today || todayKey();
