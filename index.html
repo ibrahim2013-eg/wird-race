@@ -754,7 +754,7 @@ window.addEventListener("popstate", function(){
   keepAppOpen();
 });
 
-(function init(){
+function init(){
   keepAppOpen();
   paintDate(); paintDhikr();
   var cached = localStorage.getItem("wird_state");
@@ -764,7 +764,10 @@ window.addEventListener("popstate", function(){
   if (!email) { askLogin(""); return; }
   document.getElementById("loginOverlay").classList.add("hide");
   load();
-})();
+  setTimeout(function(){ try { paintAll(); } catch (e) {} }, 900);
+  setTimeout(function(){ try { paintAll(); } catch (e) {} }, 2600);
+}
+if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
 </script>
 </body>
 </html>
