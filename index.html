@@ -678,7 +678,7 @@ function paintWeek(){
     var isToday = (idx === todayIdx);
     html += '<div style="display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #f0e9d6;'+(isToday?'background:#fbf7e8;border-radius:10px':'')+'">'+
       '<div style="min-width:64px;font-weight:800;font-size:14px;color:'+(isToday?'#14513a':'#6b6a5e')+'">'+WEEK[idx]+(isToday?' •':'')+'</div>'+
-      '<div style="flex:1;font-size:14px;font-weight:700;color:#2b3a31">'+pl.name.replace(' — الصيغة الإبراهيمية','')+'</div>'+
+      '<div style="flex:1;font-size:14px;font-weight:700;color:#2b3a31">'+pl.name.replace(' — الصيغة الإبراهيمية','')+'<small style="display:block;font-size:12px;font-weight:800;color:#6b6a5e;margin-top:2px">'+arNum(pl.target||TARGET)+' ذكر</small></div>'+
       (isToday?'<div style="font-size:12px;font-weight:800;color:#14513a;background:#e6f1ea;border-radius:999px;padding:2px 8px">النهاردة</div>':'')+
       '<button class="editDay" data-day="'+idx+'" style="background:#e6f1ea;color:#14513a;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800">✎</button>'+
       '</div>';
