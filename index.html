@@ -321,7 +321,7 @@ function paintMe(){
   if (!me) { el.innerHTML = ""; return; }
   var html = "داخل باسم " + NAMES[me] + " — <button id='logoutBtn'>تغيير الحساب</button>";
   if (me === "ibrahim") {
-    html += '<div style="margin-top:4px">إيميل المكان التاني: <b style="direction:ltr;display:inline-block">' + (seat2 || "لسه فاضي") + '</b> — <button id="seatBtn">غيّره</button></div>';
+    html += '<div style="margin-top:4px">' + (seat2 ? ('المكان التاني: <b style="direction:ltr;display:inline-block">' + seat2 + '</b> ✓ — <button id="seatBtn">غيّره</button>') : 'المكان التاني: <b>فاضي — مستني أول واحد يكتب إيميله</b>') + '</div>';
   }
   el.innerHTML = html;
   var b = document.getElementById("logoutBtn");
@@ -351,6 +351,7 @@ function setSync(msg){ document.getElementById("syncLine").textContent = msg || 
 function applyState(s){
   state = {today: s.today || todayKey(), days: s.days || [], totals: s.totals || {ibrahim:0,ammar:0}};
   if (s.plan) planOverride = s.plan;
+  if (typeof s.seat2 === 'string') seat2 = s.seat2;
   if (s.dua && s.dua.one) dua = s.dua;
   localStorage.setItem("wird_state", JSON.stringify(state));
   paintAll();
