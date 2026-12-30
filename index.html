@@ -107,6 +107,8 @@ th,td{padding:7px 4px;text-align:center;border-bottom:1px solid #f0e9d6}
 th{color:var(--muted);font-size:11.5px;font-weight:800}
 td.d{text-align:right;font-weight:800;color:#3a4a40;white-space:nowrap;font-size:12.5px}
 tr.today td{background:#fbf7e8}
+tr.subrow td{font-size:12px;font-weight:800;color:#7d8a80;padding:0 4px 8px;border-bottom:1px solid #f0e9d6;text-align:right}
+tr.subrow b{color:#0c4d32}
 tr.cur td{background:#eef7f1;font-weight:900}
 .rowEdit{font-size:12px;color:#a13b2b;font-weight:900;text-decoration:underline}
 .audit{list-style:none;margin:0;padding:0;font-size:13px}
@@ -263,6 +265,8 @@ th,td{border-bottom:1px solid #16303a}
 th{color:#7f9a94}
 td.d{color:#cfe6f0}
 tr.today td{background:rgba(255,216,94,.10)}
+tr.subrow td{color:#8fb3aa;border-bottom:1px solid #16303a}
+tr.subrow b{color:#ffd85e}
 tr.cur td{background:rgba(62,224,143,.12);color:#fff}
 .wtab .note{color:#7dffc0}
 .rowEdit{color:#ffd85e}
@@ -505,7 +509,7 @@ table th,table td{border-color:var(--edge)}
 
   <div class="card">
     <h2>سجل الأيام <span>آخر ١٤ يوم</span></h2>
-    <table><thead><tr><th>اليوم</th><th>إبراهيم</th><th>عمار</th><th>الذكر</th></tr></thead><tbody id="logBody"></tbody></table>
+    <table><thead><tr><th>اليوم</th><th>إبراهيم</th><th>عمار</th></tr></thead><tbody id="logBody"></tbody></table>
   </div>
 
   <div style="font-size:12px;color:#8fb3aa;font-weight:800;margin:-4px 0 10px">الأرقام اللي قبل تبديل الجدول محفوظة زي ما هي — الحكم على الهدف بيبدأ من بكرة.</div>
@@ -711,6 +715,24 @@ function paintCard() {
     '<div class="manrow"><input id="mnum" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم"><button class="inc" data-man="inc">زوّد</button><button class="set" data-man="set">خلّي العدّاد =</button><button class="undo" data-man="undo">ارجع خطوة</button></div>';
   host.innerHTML = '<div class="dcard">' + head + bar + txt + note + add + "</div>";
 }
+function dayOutcome(d, ib, am) {
+  /* اليوم اللي لسه مخلصش مفيش عليه حكم */
+  if (d >= (state.today || todayKey())) return "";
+  var g = dayTarget(d);
+  var known = (d > MIXED_DAY);          /* من بكرة الذكر والهدف معروفين */
+  if (known) {
+    var ibOk = ib >= g, amOk = am >= g;
+    if (ibOk && amOk) return ib === am ? "تعادلوا" : (ib > am ? "إبراهيم كسب" : "عمار كسب");
+    if (ibOk) return "إبراهيم كسب";
+    if (amOk) return "عمار كسب";
+    return "محدش كمّل";
+  }
+  /* أيام الجدول القديم: الهدف مش معروف، فالحكم على الأرقام بس */
+  if (ib === 0 && am === 0) return "";
+  if (ib === am) return "تعادلوا";
+  return ib > am ? "إبراهيم كسب" : "عمار كسب";
+}
+
 function paintDays() {
   var tb = document.getElementById("logBody");
   var rows = "";
@@ -727,11 +749,13 @@ function paintDays() {
     var ib = Number(o.ibrahim) || 0, am = Number(o.ammar) || 0;
     var g = dayTarget(o.d);
     var ibOk = !legacy && ib >= g, amOk = !legacy && am >= g;
+    var out = dayOutcome(o.d, ib, am);
+    var dhLine = dh || "الذكر مش معروف";
     rows += '<tr' + (o.d === (state.today || todayKey()) ? ' class="today"' : "") + ">" +
       '<td class="d">' + lbl + (mixed ? '<small style="display:block;font-size:10px;font-weight:800;color:#ffd85e;margin-top:2px">يوم تبديل الجدول</small>' : "") + "</td>" +
       "<td>" + (ibOk ? '<span class="num">' + arNum(ib) + " ✓</span>" : arNum(ib)) + "</td>" +
-      "<td>" + (amOk ? '<span class="num">' + arNum(am) + " ✓</span>" : arNum(am)) + "</td>" +
-      '<td style="font-size:12px;color:#9fb8b0">' + dh + "</td></tr>";
+      "<td>" + (amOk ? '<span class="num">' + arNum(am) + " ✓</span>" : arNum(am)) + "</td></tr>" +
+      '<tr class="subrow"><td colspan="3">' + dhLine + (out ? " · <b>" + out + "</b>" : "") + "</td></tr>";
   });
   tb.innerHTML = rows;
 }
