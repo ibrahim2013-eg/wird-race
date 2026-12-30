@@ -87,7 +87,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .auditBtn:active{transform:scale(.99)}
 .addrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:7px}
 .addrow.minus button{background:#fff;border:2px solid #e7c9c3;color:#a13b2b}
-.addrow button{background:var(--ib);color:#fff;border-radius:14px;padding:13px 2px;font-size:18px;font-weight:900;line-height:1}
+.addrow button{background:var(--ib);color:#fff;border-radius:14px;padding:13px 2px;font-size:18px;font-weight:900;line-height:1;min-width:0}
 .addrow button:active{transform:scale(.96)}
 .manrow{display:flex;gap:6px;flex-wrap:wrap}
 .manrow input{flex:1 1 100%;border:2px solid var(--line);border-radius:14px;padding:11px 10px;font-size:18px;font-weight:800;text-align:center;background:#fffdf7;color:var(--ink);font-family:inherit}
@@ -525,6 +525,19 @@ table th,table td{border-color:var(--edge)}
   </div>
 </div>
 
+<div class="overlay hide" id="cntOverlay">
+  <div class="pick" style="text-align:center;max-width:460px">
+    <h3 id="cntTitle">—</h3>
+    <div id="cntSub" style="color:#cfe3da;font-size:13.5px;font-weight:800;margin-bottom:8px">—</div>
+    <button id="cntBig" style="width:100%;border:0;border-radius:26px;padding:14px 8px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d;font-family:inherit">
+      <div id="cntNum" style="font-size:140px;font-weight:900;line-height:1;white-space:nowrap;text-align:center">٠</div>
+      <div id="cntTarget" style="font-size:24px;font-weight:900;margin-top:12px;white-space:nowrap;background:rgba(0,0,0,.16);border-radius:999px;padding:5px 16px;display:inline-block">من ٠</div>
+    </button>
+    <div style="font-size:13.5px;color:#cfe3da;font-weight:800;margin-top:10px">دوس على الرقم عشان تزوّد واحد</div>
+    <button class="ghost" id="cntClose" style="position:static;margin-top:10px">رجوع</button>
+  </div>
+</div>
+
 <div class="overlay hide" id="celeOverlay">
   <div class="pick" style="border-color:#c9a227">
     <div id="celeFig"></div>
@@ -693,7 +706,7 @@ function paintCard() {
   var bar = '<div class="dbar"><i style="width:' + pct + '%"></i></div>';
   var txt = '<div class="dtxt">' + p.txt + "</div>";
   var note = mixed ? '<div style="font-size:12.5px;color:#9fb8b0;font-weight:800;margin:2px 0 8px">النهاردة اتسجّل على الذكر القديم — من بكرة الحساب على الجدول الجديد</div>' : "";
-  var add = '<div class="addrow"><button data-add="1">+١</button><button data-add="10">+١٠</button><button data-add="100">+١٠٠</button><button data-add="1000">+١٠٠٠</button></div>' +
+  var add = '<div class="addrow"><button data-add="1">+١</button><button data-add="10">+١٠</button><button data-add="100">+١٠٠</button></div>' +
     '<div class="addrow minus"><button data-add="-1">-١</button><button data-add="-10">-١٠</button><button data-add="-100">-١٠٠</button></div>' +
     '<div class="manrow"><input id="mnum" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم"><button class="inc" data-man="inc">زوّد</button><button class="set" data-man="set">خلّي العدّاد =</button><button class="undo" data-man="undo">ارجع خطوة</button></div>';
   host.innerHTML = '<div class="dcard">' + head + bar + txt + note + add + "</div>";
@@ -799,6 +812,40 @@ function openWeek() {
 }
 document.getElementById("weekClose").addEventListener("click", function () { document.getElementById("weekOverlay").classList.add("hide"); });
 
+/* ---------- big counter screen (same as Hagar's build) ---------- */
+var cntOpen = false;
+function paintCounter() {
+  var tk = state.today || todayKey();
+  var p = planFor(tk);
+  var mixed = isMixedDay(tk);
+  var v = me ? dayCount(me, tk) : 0;
+  var g = p.target;
+  var t = document.getElementById("cntTitle");
+  if (!t) return;
+  t.textContent = p.name;
+  document.getElementById("cntSub").textContent = mixed ? "مسجّل النهاردة" : ("النهاردة · الهدف " + arNum(g));
+  var el = document.getElementById("cntNum");
+  el.textContent = arNum(v);
+  var digits = String(arNum(v)).length;
+  el.style.fontSize = (digits <= 2 ? 140 : digits === 3 ? 122 : digits === 4 ? 100 : 84) + "px";
+  document.getElementById("cntTarget").textContent = mixed ? "مسجّل النهاردة" : ("من " + arNum(g));
+  document.getElementById("cntBig").style.background = (!mixed && v >= g)
+    ? "linear-gradient(180deg,#ffd85e,#c9a227)" : "linear-gradient(180deg,#14a76c,#0a6b43)";
+}
+function openCounter() {
+  if (!me) { askLogin("سجّل إيميلك الأول"); return; }
+  cntOpen = true;
+  paintCounter();
+  document.getElementById("cntOverlay").classList.remove("hide");
+  try { document.body.style.overflow = "hidden"; } catch (e) { }
+}
+function closeCounter() {
+  cntOpen = false;
+  var el = document.getElementById("cntOverlay");
+  if (el) el.classList.add("hide");
+  try { document.body.style.overflow = ""; } catch (e) { }
+}
+
 /* ---------- login ---------- */
 function askLogin(msg) {
   document.getElementById("loginOverlay").classList.remove("hide");
@@ -826,13 +873,20 @@ document.getElementById("emailInput").addEventListener("keydown", function (e) {
 /* ---------- events ---------- */
 document.getElementById("cards").addEventListener("click", function (e) {
   var b = e.target.closest("button");
+  if (!b && !e.target.closest("input") && e.target.closest(".dcard")) { openCounter(); return; }
   if (b && b.hasAttribute("data-add")) { add(Number(b.getAttribute("data-add"))); return; }
   if (b && b.getAttribute("data-man") === "inc") { var v = Number(document.getElementById("mnum").value || 0); if (v > 0) { add(v); document.getElementById("mnum").value = ""; } return; }
   if (b && b.getAttribute("data-man") === "set") { var v2 = document.getElementById("mnum").value; if (v2 !== "") { setVal(Math.max(0, Math.round(Number(v2)))); document.getElementById("mnum").value = ""; } return; }
   if (b && b.getAttribute("data-man") === "undo") { add(-1); return; }
 });
+document.addEventListener("click", function (e) {
+  if (e.target.closest("#cntBig")) { if (cntOpen) { add(1); paintCounter(); } return; }
+  if (e.target.closest("#cntClose")) { closeCounter(); return; }
+});
 window.addEventListener("popstate", function () {
-  ["weekOverlay", "celeOverlay"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("hide"); });
+  ["weekOverlay", "celeOverlay", "cntOverlay"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("hide"); });
+  cntOpen = false;
+  try { document.body.style.overflow = ""; } catch (e) { }
 });
 
 /* ---------- init ---------- */
