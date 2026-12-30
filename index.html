@@ -232,15 +232,17 @@ tr.today td{background:#fbf7e8}
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
 var TARGET = 10000;
 var NAMES = {ibrahim:"إبراهيم", ammar:"عمار"};
+var MIXED_DAY = "2026-12-30";   /* اليوم اللي اتغيّر فيه الجدول: أرقامه مسجّلة على الذكر القديم */
 var PLAN_DEF = {
-  6:{key:"istighfar", name:"الاستغفار", target:10000, txt:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note:"خير ما قلت أنا والنبيون من قبلي"},
-  0:{key:"salawat", name:"الصلاة على النبي ﷺ — الصيغة الإبراهيمية: اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", target:1000, txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", note:"الصيغة الإبراهيمية"},
-  1:{key:"sobhan", name:"سبحان الله", target:10000, txt:"سُبْحَانَ اللَّهِ", note:"كلمتان خفيفتان على اللسان"},
-  2:{key:"hamd", name:"الحمد لله", target:10000, txt:"الْحَمْدُ لِلَّهِ", note:"الحمد لله تملأ الميزان"},
-  3:{key:"taj", name:"تاج الذكر", target:10000, txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", note:"تاج الذكر"},
-  4:{key:"akbar", name:"الله أكبر", target:10000, txt:"اللَّهُ أَكْبَرُ", note:"الله أكبر"},
-  5:{key:"hawla", name:"لا حول ولا قوة إلا بالله", target:1000, txt:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", note:"كنز من كنوز الجنة"}
+  6:{key:"sobhan", name:"سبحان الله", target:10000, txt:"سُبْحَانَ اللَّهِ", note:"كلمتان خفيفتان على اللسان"},
+  0:{key:"hamd", name:"الحمد لله", target:10000, txt:"الْحَمْدُ لِلَّهِ", note:"الحمد لله تملأ الميزان"},
+  1:{key:"taj", name:"لا إله إلا الله — تاج الذكر", target:10000, txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", note:"تاج الذكر"},
+  2:{key:"akbar", name:"الله أكبر", target:10000, txt:"اللَّهُ أَكْبَرُ", note:"الله أكبر"},
+  3:{key:"hawla", name:"لا حول ولا قوة إلا بالله", target:10000, txt:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", note:"كنز من كنوز الجنة"},
+  4:{key:"istighfar", name:"الاستغفار", target:10000, txt:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note:"خير ما قلت أنا والنبيون من قبلي"},
+  5:{key:"salawat", name:"الصلاة على النبي ﷺ — الصيغة الإبراهيمية: اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", target:1000, txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", note:"الصيغة الإبراهيمية"}
 };
+function isMixedDay(){ return (state && state.today === MIXED_DAY) || (todayKey() === MIXED_DAY); }
 function dayTarget(dk){
   var d = dk ? new Date(dk + "T12:00:00") : new Date();
   var pd = PLAN_DEF[d.getDay()];
@@ -288,6 +290,14 @@ function paintCards(){
   order.forEach(function(who){
     var g = dayTarget();
     var v = vals[who], pct = Math.min(100, Math.round(v/g*100));
+    if (isMixedDay()) {
+      html += '<div class="person p'+(who==="ibrahim"?1:2)+(who===me?' me':'')+'">'+
+        '<div class="prow"><div class="pname">'+NAMES[who]+(who===me?' <span style="font-size:12px;color:#6b6a5e">(أنت)</span>':'')+'</div>'+
+        '<div class="pnum">'+arNum(v)+' <small>مسجّل النهاردة</small></div></div>'+
+        '<div class="pfoot" style="margin-top:6px"><span>النهاردة اتسجّل على الذكر القديم — من بكرة الحساب على الجدول الجديد</span></div>'+
+        '</div>';
+      return;
+    }
     html += '<div class="person p'+(who==="ibrahim"?1:2)+(who===me?' me':'')+'">'+
       '<div class="prow"><div class="pname">'+NAMES[who]+(who===me?' <span style="font-size:12px;color:#6b6a5e">(أنت)</span>':'')+'</div>'+
       '<div class="pnum">'+arNum(v)+' <small>/ '+arNum(g)+'</small></div></div>'+
@@ -317,8 +327,8 @@ function paintLog(){
     var dh = p.key === "salawat" ? "صلاة" : (p.key === "istighfar" ? "استغفار" : (p.key === "hamd" ? "حمد" : (p.key === "hawla" ? "حوقلة" : "تسبيح")));
     html += '<tr class="'+(d.d === (state.today||todayKey()) ? "today" : "")+'">'+
       '<td class="d">'+lbl+(d.e?' <span style="font-size:10px;color:#8a6f12">✎</span>':'')+'</td>'+
-      '<td>'+(d.ibrahim >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ibrahim)+' ✓</span>' : arNum(d.ibrahim||0))+'</td>'+
-      '<td>'+(d.ammar >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ammar)+' ✓</span>' : arNum(d.ammar||0))+'</td>'+
+      '<td>'+((!isMixedDay() || d.d !== MIXED_DAY) && d.ibrahim >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ibrahim)+' ✓</span>' : arNum(d.ibrahim||0))+'</td>'+
+      '<td>'+((!isMixedDay() || d.d !== MIXED_DAY) && d.ammar >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ammar)+' ✓</span>' : arNum(d.ammar||0))+'</td>'+
       '<td style="font-size:12px;color:#6b6a5e">'+dh+'</td>'+
       '<td style="padding:2px"><button class="rowEdit" data-day="'+d.d+'" style="background:#e6f1ea;color:#14513a;border-radius:8px;padding:4px 7px;font-size:12px;font-weight:800">✎</button></td></tr>';
   });
@@ -590,6 +600,7 @@ function showCelebration(dayKey, label){
 }
 
 function maybeCelebrate(){
+  if (isMixedDay()) return;
   var tk = state.today || todayKey();
   var ib = dayCount(tk, "ibrahim"), am = dayCount(tk, "ammar");
   var reached = (ib >= dayTarget() || am >= dayTarget());
