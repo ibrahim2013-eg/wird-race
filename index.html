@@ -6,7 +6,10 @@
 <title>مسابقة الأوراد — إبراهيم وعمار</title>
 <meta name="theme-color" content="#14513a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%8C%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
 <style>
 :root{
   --green:#14513a; --green2:#1f7a4d; --green3:#e6f1ea;
@@ -230,14 +233,19 @@ var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCd
 var TARGET = 10000;
 var NAMES = {ibrahim:"إبراهيم", ammar:"عمار"};
 var PLAN_DEF = {
-  6:{key:"sobhan", name:"سبحان الله وبحمده", txt:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", note:"مَن قالها في يوم مائة مرة حُطَّت خطاياه"},
-  0:{key:"hawla", name:"لا حول ولا قوة إلا بالله", txt:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", note:"كنز من كنوز الجنة"},
-  1:{key:"istighfar", name:"الاستغفار", txt:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note:"خير ما قلت أنا والنبيون من قبلي"},
-  2:{key:"salawat", name:"الصلاة على النبي ﷺ — الصيغة الإبراهيمية", txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", note:"الصيغة الإبراهيمية"},
-  3:{key:"hamd", name:"الحمد لله", txt:"الْحَمْدُ لِلَّهِ", note:"الحمد لله تملأ الميزان"},
-  4:{key:"istighfar", name:"الاستغفار", txt:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note:"خير ما قلت أنا والنبيون من قبلي"},
-  5:{key:"salawat", name:"الصلاة على النبي ﷺ — الصيغة الإبراهيمية", txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", note:"الصيغة الإبراهيمية"}
+  6:{key:"istighfar", name:"الاستغفار", target:10000, txt:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note:"خير ما قلت أنا والنبيون من قبلي"},
+  0:{key:"salawat", name:"الصلاة على النبي ﷺ", target:1000, txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", note:"الصيغة الإبراهيمية"},
+  1:{key:"sobhan", name:"سبحان الله", target:10000, txt:"سُبْحَانَ اللَّهِ", note:"كلمتان خفيفتان على اللسان"},
+  2:{key:"hamd", name:"الحمد لله", target:10000, txt:"الْحَمْدُ لِلَّهِ", note:"الحمد لله تملأ الميزان"},
+  3:{key:"taj", name:"تاج الذكر", target:1000, txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", note:"تاج الذكر"},
+  4:{key:"akbar", name:"الله أكبر", target:10000, txt:"اللَّهُ أَكْبَرُ", note:"الله أكبر"},
+  5:{key:"hawla", name:"لا حول ولا قوة إلا بالله", target:1000, txt:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", note:"كنز من كنوز الجنة"}
 };
+function dayTarget(dk){
+  var d = dk ? new Date(dk + "T12:00:00") : new Date();
+  var pd = PLAN_DEF[d.getDay()];
+  return (pd && pd.target) || TARGET;
+}
 var WEEK = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 
 var email = localStorage.getItem("wird_email") || "";
@@ -278,12 +286,13 @@ function paintCards(){
   var order = (me === "ammar") ? ["ammar","ibrahim"] : ["ibrahim","ammar"];
   var html = "";
   order.forEach(function(who){
-    var v = vals[who], pct = Math.min(100, Math.round(v/TARGET*100));
+    var g = dayTarget();
+    var v = vals[who], pct = Math.min(100, Math.round(v/g*100));
     html += '<div class="person p'+(who==="ibrahim"?1:2)+(who===me?' me':'')+'">'+
       '<div class="prow"><div class="pname">'+NAMES[who]+(who===me?' <span style="font-size:12px;color:#6b6a5e">(أنت)</span>':'')+'</div>'+
-      '<div class="pnum">'+arNum(v)+' <small>/ '+arNum(TARGET)+'</small></div></div>'+
+      '<div class="pnum">'+arNum(v)+' <small>/ '+arNum(g)+'</small></div></div>'+
       '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="pfoot"><span>'+arNum(pct)+'٪ من الهدف</span><span>'+(v>=TARGET?'<span class="ok">تم الهدف ✓</span>':'فاضل '+arNum(Math.max(0,TARGET-v)))+'</span></div>'+
+      '<div class="pfoot"><span>'+arNum(pct)+'٪ من الهدف</span><span>'+(v>=g?'<span class="ok">تم الهدف ✓</span>':'فاضل '+arNum(Math.max(0,g-v)))+'</span></div>'+
       '</div>';
   });
   document.getElementById("cards").innerHTML = html;
@@ -308,8 +317,8 @@ function paintLog(){
     var dh = p.key === "salawat" ? "صلاة" : (p.key === "istighfar" ? "استغفار" : (p.key === "hamd" ? "حمد" : (p.key === "hawla" ? "حوقلة" : "تسبيح")));
     html += '<tr class="'+(d.d === (state.today||todayKey()) ? "today" : "")+'">'+
       '<td class="d">'+lbl+(d.e?' <span style="font-size:10px;color:#8a6f12">✎</span>':'')+'</td>'+
-      '<td>'+(d.ibrahim >= TARGET ? '<span class="ok">'+arNum(d.ibrahim)+' ✓</span>' : arNum(d.ibrahim||0))+'</td>'+
-      '<td>'+(d.ammar >= TARGET ? '<span class="ok">'+arNum(d.ammar)+' ✓</span>' : arNum(d.ammar||0))+'</td>'+
+      '<td>'+(d.ibrahim >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ibrahim)+' ✓</span>' : arNum(d.ibrahim||0))+'</td>'+
+      '<td>'+(d.ammar >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ammar)+' ✓</span>' : arNum(d.ammar||0))+'</td>'+
       '<td style="font-size:12px;color:#6b6a5e">'+dh+'</td>'+
       '<td style="padding:2px"><button class="rowEdit" data-day="'+d.d+'" style="background:#e6f1ea;color:#14513a;border-radius:8px;padding:4px 7px;font-size:12px;font-weight:800">✎</button></td></tr>';
   });
@@ -560,11 +569,12 @@ var dua = {
 
 function showCelebration(dayKey, label){
   var ib = dayCount(dayKey, "ibrahim"), am = dayCount(dayKey, "ammar");
-  var st = (ib >= TARGET && am >= TARGET) ? "both" : ((ib >= TARGET || am >= TARGET) ? "one" : "none");
+  var G = dayTarget(dayKey);
+  var st = (ib >= G && am >= G) ? "both" : ((ib >= G || am >= G) ? "one" : "none");
   var title, sub;
   if (st === "both") { title = "مبروك للاتنين 🎉"; sub = "إبراهيم وعمار وصّلوا الهدف " + (label || "النهاردة"); }
   else if (st === "one") {
-    var w = (ib >= TARGET) ? "إبراهيم" : "عمار";
+    var w = (ib >= G) ? "إبراهيم" : "عمار";
     title = "مبروك يا " + w + " 🎉";
     sub = "وصّلت الهدف " + (label || "النهاردة");
   } else {
@@ -573,7 +583,7 @@ function showCelebration(dayKey, label){
   }
   document.getElementById("celeTitle").textContent = title;
   document.getElementById("celeSub").textContent = sub;
-  document.getElementById("celeNums").innerHTML = "إبراهيم: <b>" + arNum(ib) + "</b> · عمار: <b>" + arNum(am) + "</b> — من " + arNum(TARGET);
+  document.getElementById("celeNums").innerHTML = "إبراهيم: <b>" + arNum(ib) + "</b> · عمار: <b>" + arNum(am) + "</b> — من " + arNum(G);
   document.getElementById("celeDua").textContent = dua[st];
   document.getElementById("celeOverlay").classList.remove("hide");
   try { history.pushState({panel:"cele"}, ""); } catch(e) {}
@@ -582,7 +592,7 @@ function showCelebration(dayKey, label){
 function maybeCelebrate(){
   var tk = state.today || todayKey();
   var ib = dayCount(tk, "ibrahim"), am = dayCount(tk, "ammar");
-  var reached = (ib >= TARGET || am >= TARGET);
+  var reached = (ib >= dayTarget() || am >= dayTarget());
   var late = (new Date().getHours() >= 21);
   if (!reached && !late) return;
   if (localStorage.getItem("cele_" + tk) === "1") return;
