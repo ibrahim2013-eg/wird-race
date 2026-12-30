@@ -154,17 +154,39 @@ tr.today td{background:#fbf7e8}
   </div>
 
   <div class="card">
-    <h2>سجل الأيام <span>آخر ٧ أيام</span></h2>
+    <h2>سجل الأيام <span>آخر ١٤ يوم</span></h2>
     <table id="logTable">
-      <thead><tr><th style="text-align:right">اليوم</th><th id="th1">إبراهيم</th><th id="th2">عمار</th><th>الذكر</th></tr></thead>
+      <thead><tr><th style="text-align:right">اليوم</th><th id="th1">إبراهيم</th><th id="th2">عمار</th><th>الذكر</th><th></th></tr></thead>
       <tbody id="logBody"></tbody>
     </table>
-    <button id="yestCele" style="width:100%;margin-top:10px;background:#fff8e1;border:2px solid #ecdba0;color:#8a6f12;border-radius:14px;padding:10px;font-size:14.5px;font-weight:800">🎉 شوف احتفالية امبارح</button>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button id="yestCele" style="flex:1;background:#fff8e1;border:2px solid #ecdba0;color:#8a6f12;border-radius:14px;padding:10px;font-size:14px;font-weight:800">🎉 احتفالية امبارح</button>
+      <button id="editDayBtn" style="flex:1;background:#e6f1ea;border:2px solid #cfe3d7;color:#14513a;border-radius:14px;padding:10px;font-size:14px;font-weight:800">✎ عدّل يوم</button>
+    </div>
   </div>
 
   <div class="sync" id="syncLine"></div>
   <div class="me-out" id="meOut"></div>
   <div class="foot">«فَاذْكُرُونِي أَذْكُرْكُمْ» — الهدف ١٠٠٠٠ ذكر في اليوم</div>
+</div>
+
+<div class="overlay hide" id="dayOverlay">
+  <div class="pick">
+    <h3>تعديل يوم</h3>
+    <p>اختار اليوم واكتب رقم كل واحد — بيتحفظ على السيرفر</p>
+    <input id="dayDate" type="date" style="direction:ltr;text-align:center">
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <label style="flex:1;font-size:13px;font-weight:800;color:#14513a">إبراهيم
+        <input id="dayIb" type="number" inputmode="numeric" style="margin-top:4px">
+      </label>
+      <label style="flex:1;font-size:13px;font-weight:800;color:#8a5a12">عمار
+        <input id="dayAm" type="number" inputmode="numeric" style="margin-top:4px">
+      </label>
+    </div>
+    <button id="daySave">حفظ</button>
+    <button id="dayCancel" style="background:#fff;color:#a13b2b;border:2px solid #e7c9c3">إلغاء</button>
+    <div class="err" id="dayErr"></div>
+  </div>
 </div>
 
 <div class="overlay hide" id="celeOverlay">
@@ -276,8 +298,8 @@ function paintCards(){
 
 function paintLog(){
   var body = document.getElementById("logBody");
-  var days = state.days.slice().sort(function(a,b){ return a.d < b.d ? 1 : -1; }).slice(0,7);
-  if (!days.length) { body.innerHTML = '<tr><td colspan="4" style="color:#8a8879;padding:14px">لسه مفيش أيام مسجلة</td></tr>'; return; }
+  var days = state.days.slice().sort(function(a,b){ return a.d < b.d ? 1 : -1; }).slice(0,14);
+  if (!days.length) { body.innerHTML = '<tr><td colspan="5" style="color:#8a8879;padding:14px">لسه مفيش أيام مسجلة</td></tr>'; return; }
   var html = "";
   days.forEach(function(d){
     var dt = new Date(d.d + "T12:00:00");
@@ -285,10 +307,11 @@ function paintLog(){
     var p = planFor(dt);
     var dh = p.key === "salawat" ? "صلاة" : (p.key === "istighfar" ? "استغفار" : (p.key === "hamd" ? "حمد" : (p.key === "hawla" ? "حوقلة" : "تسبيح")));
     html += '<tr class="'+(d.d === (state.today||todayKey()) ? "today" : "")+'">'+
-      '<td class="d">'+lbl+'</td>'+
+      '<td class="d">'+lbl+(d.e?' <span style="font-size:10px;color:#8a6f12">✎</span>':'')+'</td>'+
       '<td>'+(d.ibrahim >= TARGET ? '<span class="ok">'+arNum(d.ibrahim)+' ✓</span>' : arNum(d.ibrahim||0))+'</td>'+
       '<td>'+(d.ammar >= TARGET ? '<span class="ok">'+arNum(d.ammar)+' ✓</span>' : arNum(d.ammar||0))+'</td>'+
-      '<td style="font-size:12px;color:#6b6a5e">'+dh+'</td></tr>';
+      '<td style="font-size:12px;color:#6b6a5e">'+dh+'</td>'+
+      '<td style="padding:2px"><button class="rowEdit" data-day="'+d.d+'" style="background:#e6f1ea;color:#14513a;border-radius:8px;padding:4px 7px;font-size:12px;font-weight:800">✎</button></td></tr>';
   });
   body.innerHTML = html;
 }
@@ -536,6 +559,64 @@ document.getElementById("celeClose").addEventListener("click", function(){
   try { history.back(); } catch(e) {}
 });
 
+function yesterdayKey(){ var d=new Date(); d.setDate(d.getDate()-1); return todayKey(d); }
+
+function openDayEditor(k){
+  k = k || yesterdayKey();
+  document.getElementById("dayDate").value = k;
+  document.getElementById("dayIb").value = dayCount(k, "ibrahim");
+  document.getElementById("dayAm").value = dayCount(k, "ammar");
+  document.getElementById("dayErr").textContent = "";
+  document.getElementById("dayOverlay").classList.remove("hide");
+  try { history.pushState({panel:"day"}, ""); } catch(e) {}
+}
+
+document.getElementById("editDayBtn").addEventListener("click", function(){ openDayEditor(yesterdayKey()); });
+document.addEventListener("click", function(e){
+  var b = e.target.closest(".rowEdit");
+  if (b) openDayEditor(b.getAttribute("data-day"));
+});
+document.getElementById("dayDate").addEventListener("change", function(){
+  var k = this.value;
+  if (!k) return;
+  document.getElementById("dayIb").value = dayCount(k, "ibrahim");
+  document.getElementById("dayAm").value = dayCount(k, "ammar");
+});
+document.getElementById("dayCancel").addEventListener("click", function(){
+  document.getElementById("dayOverlay").classList.add("hide");
+  try { history.back(); } catch(e) {}
+});
+document.getElementById("daySave").addEventListener("click", function(){
+  var k = document.getElementById("dayDate").value;
+  if (!k) { document.getElementById("dayErr").textContent = "اختار اليوم"; return; }
+  var want = {
+    ibrahim: parseInt(document.getElementById("dayIb").value || "0", 10) || 0,
+    ammar: parseInt(document.getElementById("dayAm").value || "0", 10) || 0
+  };
+  var jobs = [];
+  ["ibrahim","ammar"].forEach(function(p){
+    if (want[p] !== dayCount(k, p)) jobs.push({p: p, v: want[p]});
+  });
+  if (!jobs.length) { document.getElementById("dayErr").textContent = "مفيش تغيير"; return; }
+  document.getElementById("dayErr").textContent = "بيتحفظ…";
+  var i = 0, last = null;
+  function next(){
+    if (i >= jobs.length) {
+      if (last) applyState(last);
+      document.getElementById("dayOverlay").classList.add("hide");
+      setSync("اتحفظ ✓");
+      try { history.back(); } catch(e) {}
+      return;
+    }
+    var j = jobs[i++];
+    apiWrite("set=" + encodeURIComponent(j.v) + "&person=" + j.p + "&day=" + k).then(function(s){
+      if (s && s.ok) { last = s; next(); }
+      else { document.getElementById("dayErr").textContent = "مفيش نت — جرب تاني"; }
+    });
+  }
+  next();
+});
+
 document.getElementById("yestCele").addEventListener("click", function(){
   var d = new Date(); d.setDate(d.getDate() - 1);
   showCelebration(todayKey(d), "امبارح");
@@ -612,6 +693,8 @@ function closePanels(){
   if (e) e.classList.add("hide");
   var c = document.getElementById("celeOverlay");
   if (c) c.classList.add("hide");
+  var dd = document.getElementById("dayOverlay");
+  if (dd) dd.classList.add("hide");
 }
 
 // الرجوع ما يقفلش البرنامج: بنمسك زر الرجوع ونقفل بيه اللوحات بس
