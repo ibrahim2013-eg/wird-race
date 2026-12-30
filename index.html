@@ -326,7 +326,8 @@ function paintLog(){
     var p = planFor(dt);
     var dh = p.key === "salawat" ? "صلاة" : (p.key === "istighfar" ? "استغفار" : (p.key === "hamd" ? "حمد" : (p.key === "hawla" ? "حوقلة" : "تسبيح")));
     html += '<tr class="'+(d.d === (state.today||todayKey()) ? "today" : "")+'">'+
-      '<td class="d">'+lbl+(d.e?' <span style="font-size:10px;color:#8a6f12">✎</span>':'')+'</td>'+
+      '<td class="d">'+lbl+(d.e?' <span style="font-size:10px;color:#8a6f12">✎</span>':'')+
+        (d.d === MIXED_DAY ? '<small style="display:block;font-size:10px;font-weight:800;color:#8a6f12;margin-top:2px" title="النهاردة اتغيّر جدول أيام الأسبوع، فالعدّاد المسجّل كان على ذكر تاني — محسوبش كفوز ولا خسارة">يوم تبديل الجدول</small>' : '')+'</td>'+
       '<td>'+((!isMixedDay() || d.d !== MIXED_DAY) && d.ibrahim >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ibrahim)+' ✓</span>' : arNum(d.ibrahim||0))+'</td>'+
       '<td>'+((!isMixedDay() || d.d !== MIXED_DAY) && d.ammar >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ammar)+' ✓</span>' : arNum(d.ammar||0))+'</td>'+
       '<td style="font-size:12px;color:#6b6a5e">'+dh+'</td>'+
