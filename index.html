@@ -3,781 +3,830 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>مسابقة الأوراد — إبراهيم وعمار</title>
-<meta name="theme-color" content="#14513a">
+<title>مسابقة الأوراد</title>
+<meta name="theme-color" content="#070d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
 <style>
+
 :root{
-  --green:#14513a; --green2:#1f7a4d; --green3:#e6f1ea;
+  --ink:#16211b; --muted:#6c6a5e; --line:#e6dcc4; --card:#fffdf7; --bg:#f6f2e7;
+  --ib:#12724a; --ib2:#0c4d32; --hg:#6b3fa0; --hg2:#4a2a72;
   --gold:#c9a227; --gold2:#fff8e1;
-  --bg:#f7f3e8; --card:#fffdf7; --line:#e6dcc4;
-  --ink:#1e2a24; --muted:#6b6a5e;
-  --ib:#14513a; --am:#8a5a12;
+  --arena:#101b24; --arena2:#1b2c38;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
-html,body{margin:0;padding:0;max-width:100%;width:100%}
+html,body{margin:0;padding:0;width:100%;max-width:100%}
 body{
   background:var(--bg); color:var(--ink);
   font-family:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
-  font-size:18px; line-height:1.45;
-  padding:0 0 16px; min-height:100%; overflow-x:clip;
+  font-size:18px; line-height:1.45; overflow-x:clip;
+  padding:0 0 calc(18px + env(safe-area-inset-bottom));
 }
-.wrap{max-width:620px;margin:0 auto;padding:10px 12px 0}
+.wrap{max-width:620px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 12px 0}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hide{display:none !important}
 
 /* header */
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 8px}
-.top h1{font-size:19px;margin:0;color:var(--green);font-weight:800;line-height:1.2}
-.top .sub{font-size:12.5px;color:var(--muted);font-weight:600}
-.date{font-size:13px;color:var(--muted);text-align:left;line-height:1.35;font-weight:600}
+.top{padding:2px 2px 8px}
+.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wkline{margin-top:6px;text-align:center}
+.top h1{font-size:20px;margin:0;color:var(--ib2);font-weight:900;line-height:1.2}
+.top .sub{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.date{font-size:13.5px;color:#cfe3da;text-align:left;line-height:1.55;font-weight:800;flex:0 0 auto}
+.wk{display:inline-block;background:var(--gold2);border:1px solid #ecdba0;color:#7a6110;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800}
+
+/* arena */
+.arena{background:linear-gradient(160deg,var(--arena),var(--arena2));border-radius:20px;padding:12px 10px 10px;margin-bottom:10px;color:#fff;box-shadow:0 8px 22px rgba(12,30,22,.18)}
+.vsrow{display:flex;align-items:stretch;gap:6px}
+.side{flex:1 1 0;min-width:0;text-align:center;padding:2px 2px 0}
+.side .nm{font-size:16px;font-weight:900;line-height:1.25;word-break:break-word}
+.side .big{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1.05;margin-top:2px}
+.side .of{font-size:11.5px;opacity:.75;font-weight:700}
+.side .of b{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.side .mini{height:8px;border-radius:999px;background:rgba(255,255,255,.16);margin-top:6px;overflow:hidden}
+.side .mini i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s ease}
+.side.ib .nm,.side.ib .big{color:#5ff0a6}
+.side.ib .mini i{background:linear-gradient(90deg,#38d98a,#0f7a4d)}
+.side.hg .nm,.side.hg .big{color:#c9a6ff}
+.side.hg .mini i{background:linear-gradient(90deg,#b98cff,#6b3fa0)}
+.vs{flex:0 0 44px;display:flex;align-items:center;justify-content:center}
+.vs b{font-size:15px;font-weight:900;color:#ffd85e;border:2px solid rgba(255,216,94,.45);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(255,216,94,.08)}
+.tug{display:flex;height:16px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.14);margin-top:10px;position:relative}
+.tug i{display:block;height:100%;transition:width .4s ease}
+.tug .tib{background:linear-gradient(90deg,#0f7a4d,#4be09b)}
+.tug .thg{background:linear-gradient(90deg,#b98cff,#5c2f92)}
+.tug .mid{position:absolute;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.55);left:50%}
+.ahead{text-align:center;font-size:13px;font-weight:800;margin-top:8px;color:#ffe9a8}
+.ahead .n{color:#fff}
+
+/* session switch */
+.sess{display:flex;gap:7px;margin-bottom:9px}
+.sess button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:11px 4px;font-size:16px;font-weight:800;color:var(--muted)}
+.sess button.on{background:var(--ib2);border-color:var(--ib2);color:#fff}
+.sess button small{display:block;font-size:11px;font-weight:700;opacity:.8}
 
 /* dhikr card */
-.dhikr{background:linear-gradient(180deg,#fffdf5,#fbf6e6);border:2px solid var(--line);border-radius:18px;padding:11px 12px;margin-bottom:10px;text-align:center}
-.dhikr .lbl{font-size:12.5px;color:#8a6f12;background:var(--gold2);border:1px solid #ecdba0;border-radius:999px;padding:2px 10px;display:inline-block;font-weight:700}
-.dhikr .name{font-size:19px;font-weight:800;color:var(--green);margin:6px 0 2px}
-.dhikr .txt{font-size:17px;line-height:1.7;font-weight:600;color:#2b3a31}
-.dhikr .note{font-size:12px;color:var(--muted);margin-top:3px}
-
-/* counters */
-.person{border:2px solid var(--line);border-radius:18px;background:var(--card);padding:10px 12px;margin-bottom:9px;position:relative}
-.person.me{border-color:#bcd9c9;box-shadow:0 2px 10px rgba(20,81,58,.07)}
-.prow{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.pname{font-size:19px;font-weight:800}
-.person.p1 .pname{color:var(--ib)}
-.person.p2 .pname{color:var(--am)}
-.pnum{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1}
-.pnum small{font-size:14px;color:var(--muted);font-weight:700}
-.bar{height:11px;background:#efe9d6;border-radius:999px;margin-top:8px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s ease}
-.person.p1 .bar i{background:linear-gradient(90deg,#1f7a4d,#14513a)}
-.person.p2 .bar i{background:linear-gradient(90deg,#d9a83a,#8a5a12)}
-.pfoot{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:600}
-
-/* add buttons */
-.addrow{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:2px 0 7px}
-.addrow button{background:var(--green);color:#fff;border-radius:14px;padding:13px 2px;font-size:18px;font-weight:800;line-height:1}
+.dcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dhead .t{font-size:17px;font-weight:900;color:var(--ib2)}
+.dhead .c{font-size:22px;font-weight:900;color:var(--ib);direction:ltr;unicode-bidi:isolate}
+.dhead .c small{font-size:13px;color:var(--muted);font-weight:700}
+.dbar{height:10px;background:#efe9d6;border-radius:999px;overflow:hidden;margin:7px 0 8px}
+.dbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#1f9a63,#0c4d32);transition:width .35s ease}
+.dtxt{font-size:16px;line-height:1.95;font-weight:600;color:#2b3a31;text-align:center;background:#fbf7e8;border:1px solid #efe5cb;border-radius:14px;padding:9px 10px;margin-bottom:8px}
+.dtxt.long{max-height:104px;overflow:hidden;position:relative}
+.dtxt.long:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,rgba(251,247,232,0),#fbf7e8)}
+.more{display:block;width:100%;text-align:center;font-size:12.5px;font-weight:800;color:var(--ib2);margin:-4px 0 8px;text-decoration:underline}
+.auditBtn{width:100%;display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:#fffdf7;border:2px solid #d9d3c2;border-radius:16px;padding:13px 14px;font-family:inherit;text-align:right;color:#0c4d32}
+.auditBtn b{font-size:16px;font-weight:900}
+.auditBtn span{font-size:12.5px;color:#7d8a80}
+.auditBtn:active{transform:scale(.99)}
+.addrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:7px}
+.addrow.minus button{background:#fff;border:2px solid #e7c9c3;color:#a13b2b}
+.addrow button{background:var(--ib);color:#fff;border-radius:14px;padding:13px 2px;font-size:18px;font-weight:900;line-height:1}
 .addrow button:active{transform:scale(.96)}
-.addrow button.big{background:#0f3f2c}
-.addrow button.undo{background:#fff;color:#a13b2b;border:2px solid #e7c9c3;font-size:15px}
-.addrow button:disabled{opacity:.45}
+.manrow{display:flex;gap:6px;flex-wrap:wrap}
+.manrow input{flex:1 1 100%;border:2px solid var(--line);border-radius:14px;padding:11px 10px;font-size:18px;font-weight:800;text-align:center;background:#fffdf7;color:var(--ink);font-family:inherit}
+.manrow button{flex:1 1 0;min-width:0;border-radius:14px;padding:12px 4px;font-size:14.5px;font-weight:900;white-space:nowrap}
+.manrow .inc{background:#1f7a4d;color:#fff}
+.manrow .set{background:#fff;border:2px solid #b9d3c6;color:#0c4d32}
+.manrow .undo{background:#fff;border:2px solid #e7c9c3;color:#a13b2b;font-size:13px;padding:12px 2px}
+.manrow button:disabled{opacity:.45}
 
-/* manual entry */
-.manual{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 8px}
-.manual input{flex:1 1 100%}
-.manual button{flex:1 1 0;min-width:0}
-.manual input{flex:1;min-width:0;border:2px solid var(--line);border-radius:14px;padding:12px 10px;font-size:18px;font-weight:700;text-align:center;background:#fffdf7;color:var(--ink);font-family:inherit}
-.manual button{background:#1f7a4d;color:#fff;border-radius:14px;padding:13px 10px;font-size:16px;font-weight:800;white-space:nowrap}
-.tapinfo{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:10px;font-weight:600}
-
-/* leader */
-.lead{background:var(--green);color:#fff;border-radius:16px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
-.lead .t{font-size:15px;font-weight:800;line-height:1.3}
-.lead .s{font-size:12.5px;opacity:.85;font-weight:600}
-
-/* log */
-.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
-.card h2{font-size:15.5px;margin:0 0 8px;color:var(--green);font-weight:800;display:flex;justify-content:space-between;align-items:center}
-.card h2 span{font-size:12px;color:var(--muted);font-weight:600}
+/* generic card */
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.card h2{font-size:15.5px;margin:0 0 8px;color:var(--ib2);font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 span{font-size:12px;color:var(--muted);font-weight:700}
+.card h2 button{font-size:12px;color:var(--ib2);font-weight:900;text-decoration:underline}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 4px;text-align:center;border-bottom:1px solid #f0e9d6}
-th{color:var(--muted);font-size:12px;font-weight:700}
-td.d{text-align:right;font-weight:700;color:#3a4a40;white-space:nowrap;font-size:13px}
-td .ok{color:#1f7a4d;font-weight:900}
+th{color:var(--muted);font-size:11.5px;font-weight:800}
+td.d{text-align:right;font-weight:800;color:#3a4a40;white-space:nowrap;font-size:12.5px}
 tr.today td{background:#fbf7e8}
-.foot{text-align:center;font-size:11.5px;color:#9a988a;margin-top:12px;line-height:1.5}
+tr.cur td{background:#eef7f1;font-weight:900}
+.rowEdit{font-size:12px;color:#a13b2b;font-weight:900;text-decoration:underline}
+.audit{list-style:none;margin:0;padding:0;font-size:13px}
+.audit li{border-bottom:1px solid #f0e9d6;padding:7px 0;line-height:1.5}
+.audit li b{font-weight:900}
+.audit li small{color:var(--muted);font-weight:700}
+.addhome{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#0c1a23;color:#fff;border-radius:16px;padding:11px 12px;display:flex;align-items:center;gap:10px;z-index:60;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.addhome .t{flex:1;font-size:13px;font-weight:800;line-height:1.5}
+.addhome button{background:#4be09b;color:#0c1a23;font-weight:900;border-radius:12px;padding:9px 12px;font-size:13px;white-space:nowrap;border:0}
+.addhome .x{background:transparent;color:#9fb3ab;font-size:17px;padding:2px 4px}
+.foot{text-align:center;font-size:11.5px;color:#9a988a;margin-top:10px;line-height:1.5}
 .sync{font-size:11.5px;color:#9a988a;text-align:center;margin-top:6px;min-height:14px}
-.me-out{font-size:12px;color:var(--muted);font-weight:600;text-align:center;margin-top:4px}
-.me-out button{color:#a13b2b;font-weight:800;font-size:12px;text-decoration:underline}
+.meout{font-size:12px;color:var(--muted);font-weight:700;text-align:center;margin-top:4px;line-height:1.7}
+.meout button{color:#a13b2b;font-weight:900;font-size:12px;text-decoration:underline}
+.meout .em{direction:ltr;display:inline-block;font-weight:900;color:#0c4d32}
 
-/* login */
-.overlay{position:fixed;inset:0;background:rgba(20,40,30,.6);display:flex;align-items:flex-start;justify-content:center;padding:16px;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.pick{background:var(--card);border-radius:22px;padding:18px 16px;max-width:420px;width:100%;text-align:center;border:3px solid var(--green)}
-.pick h3{margin:0 0 4px;font-size:20px;color:var(--green)}
-.pick p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
-.pick textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:16px;font-family:inherit;background:#fffdf7;color:var(--ink);text-align:right;margin-top:8px;resize:vertical}
-.pick input{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px 12px;font-size:17px;text-align:center;font-family:inherit;background:#fffdf7;color:var(--ink);direction:ltr}
-.pick button{display:block;width:100%;margin-top:10px;padding:15px;border-radius:16px;font-size:18px;font-weight:800;background:var(--green);color:#fff}
-.pick .err{color:#a13b2b;font-size:13px;font-weight:700;margin-top:8px;min-height:16px}
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(16,32,26,.72);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay.welcome{background:linear-gradient(165deg,#0c1a23,#17303f 55%,#0c1a23);align-items:center;padding:16px}
+.pick.welcome{max-width:430px;border:0;border-radius:26px;padding:22px 18px 18px;box-shadow:0 18px 44px rgba(0,0,0,.35);text-align:center}
+.wbadge{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(160deg,#17303f,#0c1a23);color:#ffd85e;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 16px rgba(12,26,35,.25)}
+.pick.welcome h3{font-size:24px;color:#0c4d32;margin:0 0 2px;font-weight:900}
+.wsub{font-size:14px;color:#6c6a5e;font-weight:800;margin-bottom:10px}
+.wsub b{color:#12724a}
+.wnames{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.wnames span.pill{font-size:14px;font-weight:900;padding:7px 16px;border-radius:999px;max-width:47%;white-space:nowrap}
+.wnames .ib{background:#e7f4ec;color:#0c4d32;border:2px solid #bfe0cd}
+.wnames .hg{background:#f0e9fa;color:#4a2a72;border:2px solid #d6c4ef}
+.wnames .x{font-weight:900;color:#c9a227;font-size:16px}
+.whint{font-size:14px;color:#5d6b62;font-weight:700;margin:0 0 12px;line-height:1.6}
+.pick.welcome input{margin-bottom:10px;border-color:#d9e4dc}
+.pick.welcome button.main{padding:16px;font-size:18px;border-radius:16px;margin-top:2px}
+.wfoot{font-size:11.5px;color:#9a988a;margin-top:10px;font-weight:700}
+.pick{background:var(--card);border-radius:22px;padding:16px 14px;max-width:430px;width:100%;text-align:center;border:3px solid var(--ib);margin:auto}
+.pick h3{margin:0 0 4px;font-size:20px;color:var(--ib2)}
+.pick p{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.6}
+.pick input,.pick select{width:100%;border:2px solid var(--line);border-radius:14px;padding:13px 10px;font-size:16px;font-family:inherit;background:#fffdf7;color:var(--ink);text-align:center;margin-bottom:7px}
+.pick input[type=email]{direction:ltr}
+.pick button.main{display:block;width:100%;margin-top:6px;padding:14px;border-radius:16px;font-size:17px;font-weight:900;background:var(--ib);color:#fff}
+.pick button.ghost{display:block;width:100%;margin-top:7px;padding:12px;border-radius:16px;font-size:15px;font-weight:800;background:#fff;border:2px solid #e7c9c3;color:#a13b2b}
+.pick .err{color:#a13b2b;font-size:13px;font-weight:800;margin-top:6px;min-height:16px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.tg label{font-size:12px;font-weight:800;color:var(--muted);text-align:right;display:block;margin-bottom:3px}
+.wtab td:first-child{text-align:right;font-weight:800;white-space:nowrap}
+.wtab .note{font-size:11.5px;color:var(--muted);font-weight:700}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+
+
+/* ===== GAME SKIN ===== */
+:root{
+  --ink:#e9f6ef; --muted:#8ea8a1; --line:#1d3a45; --card:#0d1a21; --bg:#070d12;
+  --ib:#3ee08f; --ib2:#2bd489; --hg:#b98cff; --hg2:#6d3fb0;
+  --gold:#ffd85e; --gold2:#231c06;
+  --arena:#0a141a; --arena2:#16303c;
+}
+html{background:#070d12}
+body{
+  background:
+    radial-gradient(900px 480px at 50% -8%, rgba(62,224,143,.15), transparent 62%),
+    radial-gradient(760px 420px at 100% 6%, rgba(185,140,255,.13), transparent 62%),
+    #070d12;
+  color:var(--ink);
+}
+.top h1{color:#fff;font-size:21px;letter-spacing:-.2px}
+.top .sub{color:#9fb6b0}
+.date{color:#cfe3da}
+.wk{
+  background:linear-gradient(180deg,#3a2f08,#231c06);
+  border:1px solid rgba(255,216,94,.55); color:#ffd85e;
+  box-shadow:0 0 0 3px rgba(255,216,94,.06), inset 0 1px 0 rgba(255,255,255,.08);
+  padding:4px 12px; font-size:12px;
+}
+.snd{flex:0 0 auto;width:34px;height:34px;border-radius:12px;background:#0f2430;border:1px solid #1e3b46;color:#ffd85e;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+
+/* arena */
+.arena{
+  background:linear-gradient(165deg,#0b1620,#17323f 58%,#0b1620);
+  border:1px solid rgba(255,216,94,.22);
+  box-shadow:0 0 0 1px rgba(255,255,255,.04) inset, 0 14px 30px rgba(0,0,0,.45);
+  transition:box-shadow .35s ease, border-color .35s ease;
+}
+.arena.flash{border-color:rgba(255,216,94,.9);box-shadow:0 0 0 2px rgba(255,216,94,.35), 0 0 34px rgba(255,216,94,.35)}
+.side{position:relative}
+.side .nm{color:#dff0e7}
+.side .big{font-size:clamp(30px,9.2vw,44px);text-shadow:0 0 18px currentColor;transition:transform .18s ease}
+.side .big.pop{animation:popNum .42s cubic-bezier(.2,1.6,.4,1)}
+.side .of{color:#9fb6b0;opacity:.9}
+.side.ib .nm,.side.ib .big{color:#5ff0a6}
+.side.hg .nm,.side.hg .big{color:#c9a6ff}
+.side .mini{background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.side.ib .mini i{background:linear-gradient(90deg,#0f7a4d,#5ff0a6);box-shadow:0 0 10px rgba(95,240,166,.6)}
+.side.hg .mini i{background:linear-gradient(90deg,#6d3fb0,#c9a6ff);box-shadow:0 0 10px rgba(201,166,255,.55)}
+.vs b{box-shadow:0 0 16px rgba(255,216,94,.25)}
+.tug{height:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.tug .tib{background:linear-gradient(90deg,#0f7a4d,#5ff0a6)}
+.tug .thg{background:linear-gradient(90deg,#c9a6ff,#6d3fb0)}
+.ahead{color:#ffe9a8;font-size:13.5px}
+.ahead .n{color:#fff;font-size:15px}
+.fly{
+  position:absolute;left:50%;top:-2px;transform:translateX(-50%);
+  font-size:20px;font-weight:900;color:#ffd85e;pointer-events:none;white-space:nowrap;
+  text-shadow:0 0 14px rgba(255,216,94,.85);animation:flyUp .95s ease-out forwards;z-index:5;
+}
+
+/* session tabs */
+.sess button{background:#0d1a21;border:1px solid var(--line);color:#9fb6b0}
+.sess button.on{
+  background:linear-gradient(180deg,#14c878,#0a7d49);border-color:#2bd489;color:#04150d;
+  box-shadow:0 0 18px rgba(62,224,143,.35);
+}
+
+/* dhikr cards */
+.dcard{
+  background:linear-gradient(180deg,#0f1e26,#0b161d);
+  border:1px solid #1e3b46;border-radius:20px;position:relative;
+  box-shadow:0 8px 20px rgba(0,0,0,.35);
+}
+.dhead .t{color:#eaf6ef}
+.wbadge{padding:0;overflow:hidden;border-radius:18px;background:#0c1a23}
+.wbadge img{width:100%;height:100%;display:block;border-radius:18px}
+.tg>div{min-width:0}
+.tg input{min-width:0;width:100%}
+.dhead .c{color:#5ff0a6;font-size:26px;text-shadow:0 0 14px rgba(62,224,143,.45)}
+.dhead .c small{color:#7f9a94}
+.dcard .dhead{align-items:center;justify-content:space-between}
+.dcard .dhead .t{flex:1 1 auto;min-width:0;font-size:15.5px;line-height:1.4}
+.dcard .dhead .c{font-size:46px;font-weight:900;color:#ffd85e;line-height:1;direction:rtl;unicode-bidi:isolate;flex:0 0 auto;min-width:112px;text-align:center;padding:0 4px}
+.dcard .dhead .c small{display:block;font-size:15px;color:#cfe3da;font-weight:900;margin-top:6px;text-align:center;letter-spacing:.2px}
+.dbar{background:#122430;height:11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.dbar i{background:linear-gradient(90deg,#2bd489,#9dffd0);box-shadow:0 0 12px rgba(62,224,143,.5);position:relative;overflow:hidden}
+.dbar i.glow:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine .6s ease-out}
+.dtxt{background:#0b1a21;border:1px solid #1e3b46;color:#dff0e7}
+.dtxt.long:after{background:linear-gradient(180deg,rgba(11,26,33,0),#0b1a21)}
+.more{color:#ffd85e}
+.addrow button{
+  background:linear-gradient(180deg,#16d183,#0a7d49);color:#04150d;
+  box-shadow:0 4px 0 #065c34, 0 6px 14px rgba(20,200,120,.25);
+  transition:transform .08s ease, box-shadow .08s ease;
+}
+.addrow button:active{transform:translateY(2px);box-shadow:0 2px 0 #065c34}
+.manrow input{background:#0b1a21;border:1px solid #1e3b46;color:#fff}
+.manrow .inc{background:#12402e;color:#7dffc0;border:1px solid #2bd489}
+.manrow .set{background:#0b1a21;border:1px solid #3a5b6b;color:#cfe6f0}
+.manrow .undo{background:#0b1a21;border:1px solid #5a3030;color:#ff9b8a}
+.manrow button:disabled{opacity:.35}
+
+/* generic cards */
+.card{background:linear-gradient(180deg,#0e1c23,#0a151b);border:1px solid #1e3b46;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.card h2{color:#ffd85e}
+.card h2 span{color:#7f9a94}
+.card h2 button{color:#7dffc0}
+th,td{border-bottom:1px solid #16303a}
+th{color:#7f9a94}
+td.d{color:#cfe6f0}
+tr.today td{background:rgba(255,216,94,.10)}
+tr.cur td{background:rgba(62,224,143,.12);color:#fff}
+.wtab .note{color:#7dffc0}
+.rowEdit{color:#ffd85e}
+.audit li{border-bottom:1px solid #16303a}
+.audit li small{color:#7f9a94}
+
+/* pick overlays */
+.pick{
+  background:linear-gradient(180deg,#0f1f28,#0a151b);
+  border:1px solid rgba(255,216,94,.35);color:#eaf6ef;
+  box-shadow:0 18px 44px rgba(0,0,0,.5);
+}
+.pick h3{color:#ffd85e}
+.pick p{color:#9fb6b0}
+.pick input,.pick select{background:#0b1a21;border:1px solid #1e3b46;color:#fff}
+.pick button.main{background:linear-gradient(180deg,#14c878,#0a7d49);color:#04150d;box-shadow:0 6px 16px rgba(20,200,120,.3)}
+.pick button.ghost{background:#0b1a21;border:1px solid #5a3030;color:#ff9b8a}
+.pick .err{color:#ff9b8a}
+.tg label{color:#8ea8a1}
+
+/* welcome */
+.overlay.welcome{background:radial-gradient(700px 420px at 50% 0%, rgba(62,224,143,.16), transparent 65%), linear-gradient(165deg,#0b1a23,#123240 55%,#0b1a23)}
+.pick.welcome{background:linear-gradient(165deg,#0d1c26,#143444 55%,#0d1c26);border:1px solid rgba(255,216,94,.35)}
+.wbadge{box-shadow:0 0 0 2px rgba(255,216,94,.25), 0 0 26px rgba(255,216,94,.22)}
+.pick.welcome h3{color:#fff}
+.wsub{color:#9fb6b0}
+.wsub b{color:#7dffc0}
+.whint{color:#c3d6cf}
+.wnames .ib{background:rgba(62,224,143,.14);color:#7dffc0;border-color:rgba(62,224,143,.42)}
+.wnames .hg{background:rgba(185,140,255,.16);color:#d6c2ff;border-color:rgba(185,140,255,.42)}
+.wnames .x{color:#ffd85e}
+.wfoot{color:#7f9a94}
+.pick.welcome input{border-color:#1e3b46}
+
+/* celebration */
+#celeOverlay{background:radial-gradient(600px 400px at 50% 30%, rgba(255,216,94,.18), transparent 70%), rgba(4,10,14,.92)}
+#celeOverlay .pick{border:1px solid rgba(255,216,94,.6);box-shadow:0 0 0 3px rgba(255,216,94,.12), 0 20px 50px rgba(0,0,0,.6);position:relative;overflow:hidden}
+#celeOverlay .pick:before{
+  content:"";position:absolute;left:-40%;top:-60%;width:180%;height:120%;
+  background:conic-gradient(from 0deg, rgba(255,216,94,.18), transparent 25%, rgba(255,216,94,.18) 50%, transparent 75%, rgba(255,216,94,.18));
+  animation:spin 9s linear infinite;pointer-events:none;
+}
+#celeOverlay .pick>*{position:relative;z-index:2}
+#celeTitle{color:#ffd85e;font-size:23px;text-shadow:0 0 18px rgba(255,216,94,.45)}
+#celeNums{color:#7dffc0}
+#celeOverlay .pick button.main{background:linear-gradient(180deg,#ffd85e,#d9a91b);color:#241d06;font-weight:900}
+#celeDua{font-size:16px;line-height:1.9;font-weight:600;color:#f2f7f4}
+.duabox{background:rgba(255,216,94,.10);border:1px solid rgba(255,216,94,.45);border-radius:16px;padding:12px;text-align:center}
+.duabox .lbl{font-size:12.5px;color:#ffd85e;font-weight:900;margin-bottom:6px}
+.celeTrophy{font-size:52px;line-height:1.05;animation:bounce 1.6s ease-in-out infinite}
+#celeConfetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#celeConfetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+
+/* footer bits */
+.foot,.sync{color:#7f9a94}
+.meout{color:#8ea8a1}
+.meout .em{color:#7dffc0}
+.meout button{color:#ffd85e}
+.addhome{background:#0f2430;border:1px solid #2bd489}
+
+.toast{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));background:linear-gradient(180deg,#17323f,#0d1a21);border:1px solid rgba(255,216,94,.65);border-radius:16px;padding:11px 12px;display:flex;align-items:flex-start;gap:10px;z-index:70;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.toast.in{animation:toastIn .35s cubic-bezier(.2,1.5,.4,1)}
+.toast .body{flex:1;min-width:0;color:#fff}
+.toast .body>div{font-size:15px;font-weight:900;line-height:1.5}
+.toast .body small{display:block;font-size:12px;color:#ffd85e;font-weight:800;margin-top:4px;line-height:1.6}
+.toast button{color:#9fb3ab;font-size:16px;padding:2px 4px;flex:0 0 auto}
+.pushrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.pushrow button{background:linear-gradient(180deg,#14c878,#0a7d49);color:#04150d;font-weight:900;border-radius:12px;padding:10px 14px;font-size:13.5px;box-shadow:0 4px 12px rgba(20,200,120,.25)}
+.pushrow small{color:#9fb6b0;font-size:12px;font-weight:800}
+.notelist{list-style:none;margin:0;padding:0;font-size:13.5px}
+.notelist li{border-bottom:1px solid #16303a;padding:8px 0;line-height:1.5}
+.notelist li b{font-weight:900;color:#eaf6ef;font-size:14px}
+.notelist li small{display:block;color:#ffd85e;font-weight:800;font-size:11.5px;margin-top:3px}
+.notelist li.empty{color:#7f9a94;font-size:13px}
+@keyframes toastIn{0%{opacity:0;transform:translateY(-14px) scale(.97)}100%{opacity:1;transform:none}}
+.figbox{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 2px}
+.fig{width:100%;height:44vh;min-height:200px;max-height:420px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:none;border:0}
+.fig img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.figbox.sad .fig img{filter:grayscale(1) brightness(.6);transform:rotate(-5deg)}
+
+.figEm{font-size:20px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.figEm svg,.pcEm svg,.danceFig svg{width:86%;height:86%;display:block}
+.figNm{font-size:12.5px;font-weight:900;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.figEmpty{font-size:18px;opacity:.5}
+.figbox.lead .fig{box-shadow:0 0 16px rgba(255,216,94,.55)}
+@keyframes leadBounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-3deg)}}
+.pickGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pickCard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:16px;border:2px solid #1e3b46;background:#0b1a21;min-width:0}
+.pickCard.on{border-color:#2bd489;box-shadow:0 0 0 2px rgba(43,212,137,.25), 0 0 18px rgba(43,212,137,.25)}
+.pcImg{width:100%;height:108px;object-fit:contain;object-position:bottom;display:block}
+.pcNm{font-size:12.5px;font-weight:900;text-align:center;line-height:1.3}
+.danceFig{display:block;width:154px;height:200px;object-fit:contain;object-position:bottom;margin:0 auto 6px;animation:dance 1.1s ease-in-out infinite;filter:drop-shadow(0 0 18px var(--cc,#ffd85e))}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}25%{transform:translateY(-8px) rotate(6deg) scale(1.06)}50%{transform:translateY(0) rotate(-4deg) scale(1)}75%{transform:translateY(-6px) rotate(4deg) scale(1.04)}}
+.celeCharNm{font-size:13px;font-weight:900;color:#ffd85e;margin-bottom:4px}
+/* motion */
+@keyframes popNum{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes flyUp{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}22%{opacity:1;transform:translate(-50%,-4px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+@keyframes shine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes fall{to{transform:translateY(112vh) rotate(620deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+/* ===== arena v3: two animated fighter panels ===== */
+.vsrow{position:relative;display:flex;gap:8px;align-items:flex-start;height:auto;padding:2px 0 4px}
+.side{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;overflow:visible;padding:0}
+.side .nm{order:1;font-size:13px;font-weight:900;padding:2px 10px;border-radius:999px;background:rgba(4,14,12,.55);margin:0 0 2px;display:flex;align-items:center;gap:4px;justify-content:center}
+.wins{font-size:11px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;background:rgba(255,216,94,.14);border:1px solid rgba(255,216,94,.45);color:#ffd85e;flex:none}
+.chbtn{font-size:12px;line-height:1;padding:4px 6px;border-radius:999px;background:rgba(255,216,94,.18);border:1px solid rgba(255,216,94,.55);color:#ffd85e;flex:none}
+.side .big{order:2;margin:0;font-size:clamp(24px,7vw,34px);line-height:1;text-shadow:0 0 14px currentColor}
+.side .of{order:3;font-size:10.5px;opacity:.8;margin:1px 0 3px}
+.side .mini{order:4;width:92%;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 0 6px}
+.figbox{order:5;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;position:relative;border:2px solid rgba(255,216,94,.3);background:#08131a;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.figbox .fig{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.figbox.win .fig img{object-fit:cover;object-position:center top}
+.figbox.win{border-color:rgba(255,216,94,.85);box-shadow:0 0 22px rgba(255,216,94,.35)}
+.figNm{display:none}
+.figbox.sad .fig img{filter:grayscale(1) brightness(.45) contrast(.9)}
+.figbox.sad.loseclip .fig img{filter:none;transform:none;object-fit:contain;object-position:center bottom}
+.figbox.sad.loseclip .fig{animation:none;opacity:1}
+.figbox.sad.loseclip .figbox.sad::before{opacity:.25}
+.figbox.sad::after{content:"💧";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
+.figbox.sad{background:#070c0f;border-color:rgba(120,140,150,.35);box-shadow:none}
+.figbox.sad .fig{opacity:.8}
+.figbox.win::after{content:none}
+.figbox.win .fig img{object-fit:contain;object-position:center bottom;animation:winBob .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px rgba(255,216,94,.85)) saturate(1.08) brightness(1.05)}
+@keyframes winBob{from{transform:translateY(0) rotate(-1.6deg)}to{transform:translateY(-9px) rotate(1.6deg)}}
+.crown{position:absolute;left:50%;top:8%;transform:translate(-50%,-74%);font-size:23px;line-height:1;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85))}
+.figbox.draw{border-color:rgba(110,200,255,.75);box-shadow:0 0 18px rgba(110,200,255,.3)}
+.figbox.draw::after{content:"🤝";position:absolute;top:6px;right:8px;font-size:20px;z-index:3}
+.vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;flex:none}
+.side.ib .figbox{border-color:rgba(95,240,166,.45)}
+.side.hg .figbox{border-color:rgba(201,166,255,.45)}
+/* ===== idle life: full-body renders breathe + lean + cast a shadow (CSS only) ===== */
+@keyframes idleLean{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
+@keyframes idleLeanSad{0%,100%{transform:rotate(-5.6deg)}50%{transform:rotate(-4.4deg)}}
+@keyframes idleBreathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.012)}}
+@keyframes idleShadow{0%,100%{transform:scaleX(1);opacity:.45}50%{transform:scaleX(.86);opacity:.3}}
+.figbox .fig{z-index:1;animation:idleLean 7s ease-in-out infinite}
+.figbox .fig img{transform-origin:50% 100%;animation:idleBreathe 2.6s ease-in-out infinite}
+.figbox.sad .fig{animation-name:idleLeanSad}
+.figbox::before{content:"";position:absolute;left:14%;right:14%;bottom:2.5%;height:11px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.75),rgba(0,0,0,0) 72%);filter:blur(1.5px);pointer-events:none;z-index:0;animation:idleShadow 2.6s ease-in-out infinite}
+.side.hg .figbox .fig,.side.hg .figbox .fig img,.side.hg .figbox::before{animation-delay:-1.3s}
+.figbox.win .fig,.figbox.win::before{animation:none}
+.figbox .fig.anim,.figbox .fig.anim img{animation:none}
+.fig.anim img{object-fit:contain;object-position:center bottom}
+.figbox.win::before{opacity:.22}
+
+/* soft button surfaces: no glaring white blocks */
+.auditBtn{background:linear-gradient(180deg,#15333d,#0d2129);border:1px solid #2f6474;color:#ffd85e;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.auditBtn b{color:#ffd85e}
+.auditBtn span{color:#9fb8b0}
+.auditBtn:active{transform:scale(.99);background:linear-gradient(180deg,#112a33,#0a1a21)}
+.pick button.ghost{background:linear-gradient(180deg,#15333d,#0d2129);border:1px solid #2f6474;color:#ffd85e}
+.manrow .set{background:linear-gradient(180deg,#122a33,#0d1f26);border:1px solid #2b5c6b;color:#8ee6b4}
+.manrow .undo{background:linear-gradient(180deg,#2a1a19,#1d1210);border:1px solid #5b2f2b;color:#ff9b8a}
+.addrow.minus button{background:linear-gradient(180deg,#2a1a19,#1d1210);border:1px solid #5b2f2b;color:#ff9b8a}
+.manrow input{background:#0d1f26;border:1px solid #2b5c6b;color:#eaf5f0}
+
+/* unified palette: navy ground, lifted panels, gold + green accents, cream text */
+:root{
+  --panel:#122630; --panel2:#0f2029; --edge:#26505f;
+  --cream:#f3e6c8; --cream2:#cfe3da;
+}
+.card,.dcard{background:linear-gradient(180deg,var(--panel),var(--panel2))!important;border:1px solid var(--edge)!important;box-shadow:0 8px 20px rgba(0,0,0,.32)}
+.card h2,.dcard .t{color:var(--gold)}
+.pick{background:linear-gradient(180deg,var(--panel),var(--panel2))!important;border:1px solid var(--edge)!important}
+.pick h3{color:var(--gold)}
+.pick input,.pick select{background:var(--panel2)!important;border:1px solid var(--edge)!important;color:var(--ink)!important}
+.pick button.ghost{background:linear-gradient(180deg,#15333d,#0d2129)!important;border:1px solid var(--edge)!important;color:var(--gold)!important}
+.auditBtn{background:linear-gradient(180deg,#15333d,#0d2129)!important;border:1px solid var(--edge)!important;color:var(--gold)!important}
+.auditBtn b{color:var(--gold)}
+.auditBtn span{color:var(--cream2)}
+.dcard .c{color:var(--cream)}
+.dcard .dtxt{color:var(--cream2)}
+.addrow button{background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d}
+.addrow.minus button{background:linear-gradient(180deg,#2a1a19,#1d1210)!important;border:1px solid #5b2f2b!important;color:#ff9b8a!important}
+.manrow .inc{background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d}
+.manrow .set{background:linear-gradient(180deg,#122a33,#0d1f26)!important;border:1px solid var(--edge)!important;color:#8ee6b4!important}
+.manrow .undo{background:linear-gradient(180deg,#2a1a19,#1d1210)!important;border:1px solid #5b2f2b!important;color:#ff9b8a!important}
+.card input,.card select,.card textarea{background:var(--panel2)!important;border:1px solid var(--edge)!important;color:var(--ink)!important;border-radius:12px;padding:9px 10px;font-family:inherit}
+.card input::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.8)}
+.card label{color:var(--cream2)}
+.wtab th,.wtab td{color:var(--cream2);border-color:var(--edge)}
+table th,table td{border-color:var(--edge)}
+.miniwrap{display:flex;align-items:center;gap:8px}
+.miniwrap .mini{flex:1 1 auto}
+.pct{font-size:12.5px;font-weight:900;color:#cfe3da;min-width:38px;text-align:center}
+#pickCharBtn{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:12;width:44px;height:44px;padding:0;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,216,94,.05);border:1px solid rgba(255,216,94,.22);-webkit-tap-highlight-color:transparent}#pickCharBtn svg{width:22px;height:22px;display:block;opacity:.85}#pickCharBtn:active{background:rgba(255,216,94,.16)}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <div class="top">
-    <div>
-      <h1>مسابقة الأوراد</h1>
-      <div class="sub">إبراهيم × عمار — ذكر كل يوم بمقداره</div>
+    <div class="topline">
+      <div>
+        <h1>مسابقة الأوراد</h1>
+        <div class="sub">إبراهيم × عمار</div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <button id="muteBtn" aria-label="كتم الصوت" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;background:rgba(255,216,94,.08);border:1px solid rgba(255,216,94,.35);color:#ffd85e">🔊</button>
+        <div class="date" id="dateLine"></div>
+      </div>
     </div>
-    <div class="date" id="dateLine"></div>
   </div>
 
-  <div class="dhikr">
-    <span class="lbl" id="dhikrDay">ذكر اليوم</span>
-    <div class="name" id="dhikrName">…</div>
-    <div class="txt" id="dhikrText"></div>
-    <div class="note" id="dhikrNote"></div>
+  <div class="arena">
+    <div class="vsrow">
+      <div class="side ib">
+        <div class="nm" id="nmIb">إبراهيم <span class="wins" id="wIb">🏆 ٠</span></div>
+        <div class="figbox" id="figIb"></div>
+        <div class="big" id="bigIb">٠</div>
+        <div class="of" id="ofIb">من ٠</div>
+        <div class="miniwrap"><div class="mini"><i id="miniIb"></i></div><span class="pct" id="pctIb">٠٪</span></div>
+      </div>
+      <div class="vs"><b>VS</b></div>
+      <div class="side hg">
+        <div class="nm" id="nmAm">عمار <span class="wins" id="wAm">🏆 ٠</span></div>
+        <div class="figbox" id="figAm"></div>
+        <div class="big" id="bigAm">٠</div>
+        <div class="of" id="ofAm">من ٠</div>
+        <div class="miniwrap"><div class="mini"><i id="miniAm"></i></div><span class="pct" id="pctAm">٠٪</span></div>
+      </div>
+    </div>
+    <div class="tug"><i class="tib" id="tugIb" style="width:50%"></i><i class="thg" id="tugAm" style="width:50%"></i><div class="mid"></div></div>
+    <div class="ahead" id="ahead">…</div>
   </div>
 
-  <button id="weekBtn" style="width:100%;margin:-4px 0 10px;background:#fff8e1;border:2px solid #ecdba0;color:#8a6f12;border-radius:14px;padding:10px;font-size:15px;font-weight:800">📅 جدول الأسبوع</button>
-  <div id="weekPanel" class="card hide" style="margin-bottom:10px">
-    <h2>جدول الأسبوع <span>ذكر كل يوم بمقداره</span></h2>
-    <div id="weekList"></div>
-  </div>
+  <div class="wkline"><span class="wk" id="planPill">الجدول</span></div>
 
   <div id="cards"></div>
 
-  <div class="addrow" id="addRow">
-    <button data-amt="1">+١</button>
-    <button data-amt="10">+١٠</button>
-    <button data-amt="100">+١٠٠</button>
-    <button data-amt="1000" class="big">+١٠٠٠</button>
-    <button class="undo" id="undoBtn" disabled>رجّع</button>
-  </div>
-
-  <div class="manual">
-    <input id="manualNum" type="number" inputmode="numeric" placeholder="اكتب رقم…" aria-label="اكتب الرقم">
-    <button id="manualBtn">زوّد</button>
-    <button id="setBtn" style="background:#fff;color:#14513a;border:2px solid #14513a">خلّي العدّاد =</button>
-  </div>
-
-  <div class="tapinfo" id="tapInfo">«زوّد» بيضيف على الموجود · «خلّي العدّاد =» بيخلي الرقم النهائي زي اللي كتبته (للتعديل والتصحيح)</div>
-
-  <div class="lead">
-    <div style="font-size:26px">🏆</div>
-    <div>
-      <div class="t" id="leadTitle">…</div>
-      <div class="s" id="leadSub"></div>
-    </div>
-  </div>
-
   <div class="card">
     <h2>سجل الأيام <span>آخر ١٤ يوم</span></h2>
-    <table id="logTable">
-      <thead><tr><th style="text-align:right">اليوم</th><th id="th1">إبراهيم</th><th id="th2">عمار</th><th>الذكر</th><th></th></tr></thead>
-      <tbody id="logBody"></tbody>
-    </table>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button id="yestCele" style="flex:1;background:#fff8e1;border:2px solid #ecdba0;color:#8a6f12;border-radius:14px;padding:10px;font-size:14px;font-weight:800">🎉 احتفالية امبارح</button>
-      <button id="editDayBtn" style="flex:1;background:#e6f1ea;border:2px solid #cfe3d7;color:#14513a;border-radius:14px;padding:10px;font-size:14px;font-weight:800">✎ عدّل يوم</button>
-    </div>
+    <table><thead><tr><th>اليوم</th><th>إبراهيم</th><th>عمار</th><th>الذكر</th></tr></thead><tbody id="logBody"></tbody></table>
   </div>
 
+  <div class="foot">
+    «فَاذْكُرُونِي أَذْكُرْكُمْ» — لكل يوم ذكره ومقداره، والحساب على جدول الأسبوع.
+  </div>
   <div class="sync" id="syncLine"></div>
-  <div class="me-out" id="meOut"></div>
-  <div class="foot">«فَاذْكُرُونِي أَذْكُرْكُمْ» — الهدف ١٠٠٠٠ ذكر في اليوم</div>
 </div>
 
-<div class="overlay hide" id="dayOverlay">
-  <div class="pick">
-    <h3>تعديل يوم</h3>
-    <p>اختار اليوم واكتب رقم كل واحد — بيتحفظ على السيرفر</p>
-    <input id="dayDate" type="date" style="direction:ltr;text-align:center">
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <label style="flex:1;font-size:13px;font-weight:800;color:#14513a">إبراهيم
-        <input id="dayIb" type="number" inputmode="numeric" style="margin-top:4px">
-      </label>
-      <label style="flex:1;font-size:13px;font-weight:800;color:#8a5a12">عمار
-        <input id="dayAm" type="number" inputmode="numeric" style="margin-top:4px">
-      </label>
-    </div>
-    <button id="daySave">حفظ</button>
-    <button id="dayCancel" style="background:#fff;color:#a13b2b;border:2px solid #e7c9c3">إلغاء</button>
-    <div class="err" id="dayErr"></div>
+<div class="overlay hide" id="weekOverlay">
+  <div class="pick" style="max-width:460px">
+    <h3>جدول الأسبوع</h3>
+    <p>ذكر كل يوم بمقداره.</p>
+    <ul id="weekList" style="list-style:none;margin:6px 0 0;padding:0 0 14px;max-height:50vh;overflow-y:auto"></ul>
+    <button class="ghost" id="weekClose" style="position:static;margin-top:10px">رجوع</button>
   </div>
 </div>
 
 <div class="overlay hide" id="celeOverlay">
   <div class="pick" style="border-color:#c9a227">
-    <div style="font-size:40px;line-height:1.1">🎉</div>
+    <div id="celeFig"></div>
     <h3 id="celeTitle">…</h3>
     <p id="celeSub" style="margin-bottom:6px"></p>
-    <div id="celeNums" style="font-size:15px;font-weight:800;color:#14513a;margin:2px 0 12px"></div>
-    <div style="background:#fff8e1;border:2px solid #ecdba0;border-radius:16px;padding:12px;text-align:center">
-      <div style="font-size:12.5px;color:#8a6f12;font-weight:800;margin-bottom:6px">دعاء</div>
-      <div id="celeDua" style="font-size:16px;line-height:1.9;font-weight:600;color:#2b3a31"></div>
-    </div>
-    <button id="celeClose">آمين 🤲</button>
+    <div id="celeNums" style="font-size:15px;font-weight:900;color:#0c4d32;margin:2px 0 10px"></div>
+    <div class="duabox"><div class="lbl">دعاء</div><div id="celeDua"></div></div>
+    <button class="main" id="celeClose">آمين 🤲</button>
   </div>
 </div>
 
-<div class="overlay hide" id="editOverlay">
-  <div class="pick">
-    <h3 id="editTitle">تعديل ذكر اليوم</h3>
-    <p>اكتب اسم الذكر ونصه — بيتحفظ للاتنين</p>
-    <input id="editName" type="text" placeholder="اسم الذكر (مثال: الاستغفار)">
-    <textarea id="editTxt" rows="3" placeholder="نص الذكر"></textarea>
-    <button id="editSave">حفظ</button>
-    <button id="editCancel" style="background:#fff;color:#a13b2b;border:2px solid #e7c9c3">إلغاء</button>
-    <div class="err" id="editErr"></div>
+<div class="overlay welcome hide" id="loginOverlay">
+  <div class="pick welcome">
+    <div class="wbadge">🕌</div>
+    <h3>مسابقة الأوراد</h3>
+    <p class="wsub">اكتب إيميلك مرة واحدة بس، وبعدها البرنامج بيفضل فاتح لوحده.</p>
+    <input id="emailInput" type="email" inputmode="email" placeholder="الإيميل" style="width:100%;padding:13px;border-radius:14px;border:1px solid #26505f;background:#0f2029;color:#f3e6c8;font-size:16px;font-family:inherit">
+    <div id="loginErr" class="err"></div>
+    <button class="main" id="loginBtn" style="margin-top:10px">ادخل</button>
   </div>
 </div>
 
-<div class="overlay" id="loginOverlay">
-  <div class="pick">
-    <h3>الدخول</h3>
-    <p>اكتب إيميلك (إيميل إبراهيم أو إيميل عمار) — البرنامج بيفتكرك بعد كده</p>
-    <input id="emailInput" type="email" inputmode="email" placeholder="name@gmail.com" autocomplete="email">
-    <button id="loginBtn">دخول</button>
-    <div class="err" id="loginErr"></div>
-  </div>
-</div>
+<div class="toast hide" id="toast"><div class="body"><div id="toastT"></div></div></div>
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var TARGET = 10000;
-var NAMES = {ibrahim:"إبراهيم", ammar:"عمار"};
-var MIXED_DAY = "2026-12-30";   /* اليوم اللي اتغيّر فيه الجدول: أرقامه مسجّلة على الذكر القديم */
+var MIXED_DAY = "2026-12-30";
+var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
+var WHO = { ibrahim: "ken", ammar: "guile" };
+var CHARS = { ken: { id: "ken", nm: "Ken", c: "#e2574c" }, guile: { id: "guile", nm: "Guile", c: "#4a9be2" } };
+var WIN = { ken: 1, guile: 1 }, LOSE = { ken: 1, guile: 1 };
+var FULL = "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ";
 var PLAN_DEF = {
-  6:{key:"sobhan", name:"سبحان الله", target:10000, txt:"سُبْحَانَ اللَّهِ", note:"كلمتان خفيفتان على اللسان"},
-  0:{key:"hamd", name:"الحمد لله", target:10000, txt:"الْحَمْدُ لِلَّهِ", note:"الحمد لله تملأ الميزان"},
-  1:{key:"taj", name:"لا إله إلا الله — تاج الذكر", target:10000, txt:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", note:"تاج الذكر"},
-  2:{key:"akbar", name:"الله أكبر", target:10000, txt:"اللَّهُ أَكْبَرُ", note:"الله أكبر"},
-  3:{key:"hawla", name:"لا حول ولا قوة إلا بالله", target:10000, txt:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", note:"كنز من كنوز الجنة"},
-  4:{key:"istighfar", name:"الاستغفار", target:10000, txt:"أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note:"خير ما قلت أنا والنبيون من قبلي"},
-  5:{key:"salawat", name:"الصلاة على النبي ﷺ — الصيغة الإبراهيمية: اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", target:1000, txt:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", note:"الصيغة الإبراهيمية"}
+  6: { key: "sobhan", name: "سبحان الله", target: 10000, txt: "سُبْحَانَ اللَّهِ", note: "كلمتان خفيفتان على اللسان" },
+  0: { key: "hamd", name: "الحمد لله", target: 10000, txt: "الْحَمْدُ لِلَّهِ", note: "الحمد لله تملأ الميزان" },
+  1: { key: "taj", name: "لا إله إلا الله — تاج الذكر", target: 10000, txt: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", note: "تاج الذكر" },
+  2: { key: "akbar", name: "الله أكبر", target: 10000, txt: "اللَّهُ أَكْبَرُ", note: "الله أكبر" },
+  3: { key: "hawla", name: "لا حول ولا قوة إلا بالله", target: 10000, txt: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", note: "كنز من كنوز الجنة" },
+  4: { key: "istighfar", name: "الاستغفار", target: 10000, txt: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", note: "خير ما قلت أنا والنبيون من قبلي" },
+  5: { key: "salawat", name: "الصلاة على النبي ﷺ — الصيغة الإبراهيمية", target: 1000, txt: FULL, note: "الصيغة الإبراهيمية" }
 };
-function isMixedDay(){ return (state && state.today === MIXED_DAY) || (todayKey() === MIXED_DAY); }
-function dayTarget(dk){
-  var d = dk ? new Date(dk + "T12:00:00") : new Date();
-  var pd = PLAN_DEF[d.getDay()];
-  return (pd && pd.target) || TARGET;
-}
-var WEEK = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-
-var email = localStorage.getItem("wird_email") || "";
-var me = localStorage.getItem("wird_me") || "";
-var seat2 = "";
-var state = {today:"", days:[], totals:{ibrahim:0,ammar:0}};
-var pending = JSON.parse(localStorage.getItem("wird_pending") || "[]");
-var myAdds = [];
-
-function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
-function todayKey(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-var planOverride = {};
-function planFor(d){ var i=d.getDay(); var o=planOverride[i]||planOverride[String(i)]; if(o && o.txt) return {key:'custom', name:o.name||'ذكر اليوم', txt:o.txt, note:o.note||''}; return PLAN_DEF[i]; }
-
-function paintDate(){
-  var now = new Date();
-  var g = now.toLocaleDateString("ar-EG", {day:"numeric", month:"long", year:"numeric"});
-  var h = "";
-  try { h = now.toLocaleDateString("ar-SA-u-ca-islamic-umalqura", {day:"numeric", month:"long", year:"numeric"}); } catch(e){}
-  document.getElementById("dateLine").innerHTML = WEEK[now.getDay()] + "<br>" + g + (h ? "<br>" + h + " هـ" : "");
-}
-
-function paintDhikr(){
-  var p = planFor(new Date());
-  document.getElementById("dhikrName").textContent = p.name;
-  document.getElementById("dhikrText").textContent = p.txt;
-  document.getElementById("dhikrNote").textContent = p.note;
-}
-
-function dayCount(dayKey, who){
-  for (var i=0;i<state.days.length;i++) if (state.days[i].d === dayKey) return state.days[i][who] || 0;
-  return 0;
-}
-
-function paintCards(){
-  var tk = state.today || todayKey();
-  var vals = {ibrahim: dayCount(tk,"ibrahim"), ammar: dayCount(tk,"ammar")};
-  var order = (me === "ammar") ? ["ammar","ibrahim"] : ["ibrahim","ammar"];
-  var html = "";
-  order.forEach(function(who){
-    var g = dayTarget();
-    var v = vals[who], pct = Math.min(100, Math.round(v/g*100));
-    if (isMixedDay()) {
-      html += '<div class="person p'+(who==="ibrahim"?1:2)+(who===me?' me':'')+'">'+
-        '<div class="prow"><div class="pname">'+NAMES[who]+(who===me?' <span style="font-size:12px;color:#6b6a5e">(أنت)</span>':'')+'</div>'+
-        '<div class="pnum">'+arNum(v)+' <small>مسجّل النهاردة</small></div></div>'+
-        '<div class="pfoot" style="margin-top:6px"><span>النهاردة اتسجّل على الذكر القديم — من بكرة الحساب على الجدول الجديد</span></div>'+
-        '</div>';
-      return;
-    }
-    html += '<div class="person p'+(who==="ibrahim"?1:2)+(who===me?' me':'')+'">'+
-      '<div class="prow"><div class="pname">'+NAMES[who]+(who===me?' <span style="font-size:12px;color:#6b6a5e">(أنت)</span>':'')+'</div>'+
-      '<div class="pnum">'+arNum(v)+' <small>/ '+arNum(g)+'</small></div></div>'+
-      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="pfoot"><span>'+arNum(pct)+'٪ من الهدف</span><span>'+(v>=g?'<span class="ok">تم الهدف ✓</span>':'فاضل '+arNum(Math.max(0,g-v)))+'</span></div>'+
-      '</div>';
-  });
-  document.getElementById("cards").innerHTML = html;
-
-  var lead;
-  if (vals.ibrahim === 0 && vals.ammar === 0) lead = "محدش بدأ لسه — يلا ابدأ";
-  else if (vals.ibrahim === vals.ammar) lead = "متعادلين النهاردة 🤝";
-  else lead = (vals.ibrahim > vals.ammar ? "إبراهيم" : "عمار") + " متقدم النهاردة";
-  document.getElementById("leadTitle").textContent = lead;
-  document.getElementById("leadSub").textContent = "إجمالي المسابقة: " + arNum((state.totals.ibrahim||0)+(state.totals.ammar||0)) + " ذكر — إبراهيم " + arNum(state.totals.ibrahim||0) + " · عمار " + arNum(state.totals.ammar||0);
-}
-
-function paintLog(){
-  var body = document.getElementById("logBody");
-  var days = state.days.slice().sort(function(a,b){ return a.d < b.d ? 1 : -1; }).slice(0,14);
-  if (!days.length) { body.innerHTML = '<tr><td colspan="5" style="color:#8a8879;padding:14px">لسه مفيش أيام مسجلة</td></tr>'; return; }
-  var html = "";
-  days.forEach(function(d){
-    var dt = new Date(d.d + "T12:00:00");
-    var lbl = WEEK[dt.getDay()] + " " + arNum(dt.getDate()) + "/" + arNum(dt.getMonth()+1);
-    var p = planFor(dt);
-    var dh = p.key === "salawat" ? "صلاة" : (p.key === "istighfar" ? "استغفار" : (p.key === "hamd" ? "حمد" : (p.key === "hawla" ? "حوقلة" : "تسبيح")));
-    html += '<tr class="'+(d.d === (state.today||todayKey()) ? "today" : "")+'">'+
-      '<td class="d">'+lbl+(d.e?' <span style="font-size:10px;color:#8a6f12">✎</span>':'')+
-        (d.d === MIXED_DAY ? '<small style="display:block;font-size:10px;font-weight:800;color:#8a6f12;margin-top:2px" title="النهاردة اتغيّر جدول أيام الأسبوع، فالعدّاد المسجّل كان على ذكر تاني — محسوبش كفوز ولا خسارة">يوم تبديل الجدول</small>' : '')+'</td>'+
-      '<td>'+((!isMixedDay() || d.d !== MIXED_DAY) && d.ibrahim >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ibrahim)+' ✓</span>' : arNum(d.ibrahim||0))+'</td>'+
-      '<td>'+((!isMixedDay() || d.d !== MIXED_DAY) && d.ammar >= dayTarget(d.d) ? '<span class="ok">'+arNum(d.ammar)+' ✓</span>' : arNum(d.ammar||0))+'</td>'+
-      '<td style="font-size:12px;color:#6b6a5e">'+(d.d === MIXED_DAY ? 'الذكر القديم' : dh)+'</td>'+
-      '<td style="padding:2px"><button class="rowEdit" data-day="'+d.d+'" style="background:#e6f1ea;color:#14513a;border-radius:8px;padding:4px 7px;font-size:12px;font-weight:800">✎</button></td></tr>';
-  });
-  body.innerHTML = html;
-}
-
-function paintMe(){
-  var el = document.getElementById("meOut");
-  if (!me) { el.innerHTML = ""; return; }
-  var html = "داخل باسم " + NAMES[me] + " — <button id='logoutBtn'>تغيير الحساب</button>";
-  if (me === "ibrahim") {
-    html += '<div style="margin-top:4px">' + (seat2 ? ('المكان التاني: <b style="direction:ltr;display:inline-block">' + seat2 + '</b> ✓ — <button id="seatBtn">غيّره</button>') : 'المكان التاني: <b>فاضي — مستني أول واحد يكتب إيميله</b>') + '</div>';
-  }
-  el.innerHTML = html;
-  var b = document.getElementById("logoutBtn");
-  if (b) b.addEventListener("click", function(){
-    localStorage.removeItem("wird_email"); localStorage.removeItem("wird_me");
-    email = ""; me = "";
-    document.getElementById("loginOverlay").classList.remove("hide");
-    document.getElementById("emailInput").value = "";
-    paintMe();
-  });
-  var sb = document.getElementById("seatBtn");
-  if (sb) sb.addEventListener("click", function(){
-    var v = prompt("اكتب إيميل المكان التاني (عمار):", seat2 || "");
-    if (!v || v.indexOf("@") < 1) return;
-    setSync("بيتحفظ…");
-    setSeat2(v.trim().toLowerCase()).then(function(r){
-      if (r && r.ok) { seat2 = r.seat2; setSync("اتغير إيميل المكان التاني ✓"); paintMe(); }
-      else setSync("مقدرتش أغيّره — جرب تاني");
-    });
-  });
-}
-
-function paintAll(){ paintDate(); paintDhikr(); paintCards(); paintLog(); paintMe(); }
-
-function setSync(msg){ document.getElementById("syncLine").textContent = msg || ""; }
-
-function applyState(s){
-  state = {today: s.today || todayKey(), days: s.days || [], totals: s.totals || {ibrahim:0,ammar:0}};
-  if (s.plan) planOverride = s.plan;
-  if (typeof s.seat2 === 'string') seat2 = s.seat2;
-  if (s.dua && s.dua.one) dua = s.dua;
-  localStorage.setItem("wird_state", JSON.stringify(state));
-  paintAll();
-  maybeCelebrate();
-}
-
-function apiWrite(query){
-  var url = API + "?api=1&email=" + encodeURIComponent(email) + "&" + query + "&t=" + Date.now();
-  return fetch(url, {method:"GET", redirect:"follow", cache:"no-store"})
-    .then(function(r){ return r.json(); })
-    .catch(function(){ return null; });
-}
-
-function callApi(params, body){
-  if (!API) return Promise.resolve(null);
-  if (body) {
-    body.email = email;
-    return fetch(API, {method:"POST", mode:"no-cors",
-        headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body: JSON.stringify(body), keepalive:true})
-      .then(function(){ return true; }).catch(function(){ return false; });
-  }
-  var q = API + "?api=1&email=" + encodeURIComponent(email) + "&t=" + Date.now();
-  return fetch(q, {method:"GET", redirect:"follow", cache:"no-store"})
-    .then(function(r){ return r.json(); }).catch(function(){ return null; });
-}
-
-function load(){
-  if (!email) return Promise.resolve();
-  return callApi().then(function(s){
-    if (!s) { setSync("مفيش نت — الأرقام محفوظة على الموبايل وهتترفع لما يرجع"); return; }
-    if (s.ok === false && s.err === "auth") {
-      email = ""; me = "";
-      localStorage.removeItem("wird_email"); localStorage.removeItem("wird_me");
-      paintAll();
-      askLogin(s.msg || "الإيميل ده مش مسموح — سجّل إيميلك الأول");
-      return;
-    }
-    applyState(s);
-    setSync("متزامن ✓");
-    flush();
-  });
-}
-
-function flush(){
-  if (!pending.length) return;
-  var item = pending[0];
-  var q = (item.action === "set")
-    ? ("set=" + encodeURIComponent(item.amount) + (item.person ? ("&person=" + item.person) : "") + (item.day ? ("&day=" + item.day) : ""))
-    : ("add=" + encodeURIComponent(item.amount) + "&dhikr=" + encodeURIComponent(item.dhikr || ""));
-  apiWrite(q).then(function(s){
-    if (s && s.ok) {
-      pending.shift(); localStorage.setItem("wird_pending", JSON.stringify(pending));
-      applyState(s); flush(); return;
-    }
-    if (s && s.ok === false && s.err === "auth") {
-      pending.shift(); localStorage.setItem("wird_pending", JSON.stringify(pending));
-      setSync(s.msg || "سجّل إيميلك الأول");
-      askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
-      return;
-    }
-  });
-}
-
-function add(amount, fromManual){
-  if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
-  var tk = todayKey();
-  var p = planFor(new Date());
-  var found = null;
-  for (var i=0;i<state.days.length;i++) if (state.days[i].d === tk) found = state.days[i];
-  if (!found) { found = {d:tk, ibrahim:0, ammar:0}; state.days.push(found); }
-  var prevFound = found[me] || 0;
-  var prevTotal = state.totals[me] || 0;
-  found[me] = Math.max(0, prevFound + amount);
-  state.today = tk;
-  state.totals[me] = Math.max(0, prevTotal + amount);
-  paintCards(); paintLog();
-  var pushedUndo = false;
-  if (amount > 0) { myAdds.push(amount); pushedUndo = true; document.getElementById("undoBtn").disabled = false; }
-
-  var item = {action:"add", amount: amount, dhikr: p.key, day: tk, ts: new Date().toISOString()};
-  setSync("بيتحفظ…");
-  apiWrite("add=" + encodeURIComponent(amount) + "&dhikr=" + encodeURIComponent(p.key)).then(function(s){
-    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); return; }
-    if (s && s.ok === false && s.err === "auth") {
-      found[me] = prevFound; state.totals[me] = prevTotal;
-      if (pushedUndo) { myAdds.pop(); if (!myAdds.length) document.getElementById("undoBtn").disabled = true; }
-      paintCards(); paintLog();
-      setSync(s.msg || "سجّل إيميلك الأول");
-      askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
-      return;
-    }
-    pending.push(item);
-    localStorage.setItem("wird_pending", JSON.stringify(pending));
-    setSync("مفيش نت — الرقم محفوظ على الموبايل وهيتزامن لوحده");
-  });
-}
-
-document.getElementById("addRow").addEventListener("click", function(e){
-  var b = e.target.closest("button[data-amt]");
-  if (!b) return;
-  add(parseInt(b.getAttribute("data-amt"),10));
-});
-
-document.getElementById("undoBtn").addEventListener("click", function(){
-  if (!myAdds.length) return;
-  var amt = myAdds.pop();
-  add(-amt);
-  if (!myAdds.length) document.getElementById("undoBtn").disabled = true;
-  setSync("اتشال آخر إضافة");
-});
-
-function readManual(){
-  var el = document.getElementById("manualNum");
-  var raw = String(el.value || "").replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/[^0-9-]/g, "");
-  var v = parseInt(raw, 10);
-  if (isNaN(v)) { setSync("اكتب رقم الأول"); return null; }
-  if (Math.abs(v) > 200000) { setSync("الرقم كبير أوي"); return null; }
-  return v;
-}
-
-document.getElementById("setBtn").addEventListener("click", function(){
-  var v = readManual();
-  if (v === null) return;
-  if (!email || !me) { askLogin("سجّل إيميلك الأول عشان تقدر تضيف"); return; }
-  if (v < 0) v = 0;
-  var tk = todayKey();
-  var found = null;
-  for (var i=0;i<state.days.length;i++) if (state.days[i].d === tk) found = state.days[i];
-  if (!found) { found = {d:tk, ibrahim:0, ammar:0}; state.days.push(found); }
-  var prev = found[me] || 0;
-  var prevTot = state.totals[me] || 0;
-  found[me] = v;
-  state.today = tk;
-  state.totals[me] = Math.max(0, prevTot + (v - prev));
-  paintCards(); paintLog();
-  document.getElementById("manualNum").value = "";
-  setSync("بيتحفظ…");
-  apiWrite("set=" + encodeURIComponent(v)).then(function(s){
-    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); return; }
-    if (s && s.ok === false && s.err === "auth") {
-      found[me] = prev; state.totals[me] = prevTot;
-      paintCards(); paintLog();
-      setSync(s.msg || "سجّل إيميلك الأول");
-      askLogin(s.msg || "سجّل إيميلك الأول عشان تقدر تضيف");
-      return;
-    }
-    setSync("مفيش نت — جرب تاني");
-  });
-});
-
-document.getElementById("manualBtn").addEventListener("click", function(){
-  var v = readManual();
-  if (v === null) return;
-  add(v, true);
-  document.getElementById("manualNum").value = "";
-});
-
-function askLogin(msg){
-  document.getElementById("loginOverlay").classList.remove("hide");
-  document.getElementById("loginErr").textContent = msg || "";
-}
-
-document.getElementById("loginBtn").addEventListener("click", function(){
-  var v = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
-  if (v.indexOf("@") < 1) { document.getElementById("loginErr").textContent = "اكتب إيميل صحيح"; return; }
-  document.getElementById("loginErr").textContent = "بنتأكد…";
-  loginWith(v).then(function(s){
-    if (s && s.ok) {
-      email = v; me = s.person || "";
-      seat2 = s.seat2 || "";
-      localStorage.setItem("wird_email", email);
-      localStorage.setItem("wird_me", me);
-      document.getElementById("loginOverlay").classList.add("hide");
-      document.getElementById("loginErr").textContent = "";
-      paintMe(); load();
-      if (s.claimed) setSync("اتسجل إيميلك في المكان التاني ✓");
-    } else {
-      document.getElementById("loginErr").textContent = "الإيميل ده مش مسموح بالدخول — المكانين اتحجزوا";
-    }
-  });
-});
-
-function loginWith(v){
-  var url = API + "?api=1&login=1&email=" + encodeURIComponent(v) + "&t=" + Date.now();
-  return fetch(url, {method:"GET", redirect:"follow", cache:"no-store"})
-    .then(function(r){ return r.json(); })
-    .catch(function(){ return null; });
-}
-
-function setSeat2(newEmail){
-  return fetch(API + "?api=1&setseat2=1&email=" + encodeURIComponent(email) + "&new=" + encodeURIComponent(newEmail) + "&t=" + Date.now(),
-    {method:"GET", redirect:"follow", cache:"no-store"})
-    .then(function(r){ return r.json(); }).catch(function(){ return null; });
-}
-
-document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
-window.addEventListener("online", function(){ setSync("رجع النت — بزامن…"); load(); });
-setInterval(function(){ if (!document.hidden && email) load(); }, 25000);
-
-var dua = {
+var DUAS = {
   one: "اللهم لك الحمد حمدًا كثيرًا طيبًا مباركًا فيه، كما ينبغي لجلال وجهك وعظيم سلطانك. اللهم تقبّل منا جميعًا ما ذكرناك به، وضاعفه لنا، واجعلنا من الذاكرين الشاكرين، وأدم على قلوبنا حلاوة ذكرك، واجعل ألسنتنا رطبة بذكرك في كل حال، وارزقنا الإخلاص في القول والعمل، واجمع قلوبنا على طاعتك ومحبتك. اللهم آمين.",
   both: "اللهم لك الحمد أن بلّغتنا هذا اليوم ووفّقتنا فيه لذكرك. اللهم اجمع بين قلوبنا على محبتك وطاعتك، واجعلنا إخوة فيك متعاونين على البر والتقوى، وبارك لنا في أعمارنا وأعمالنا، واغفر لنا ولوالدينا، واجعل هذا الذكر أنسًا لنا في قبورنا وشفيعًا لنا يوم نلقاك. اللهم آمين.",
   none: "اللهم لا تحرمنا أجر ما ذكرناك به ولو كان قليلًا، واقبل منا القليل كما تقبل الكثير. اللهم اجعل ألسنتنا رطبة بذكرك في كل حال، واجعل لنا في كل يوم نصيبًا من ذكرك ولو كلمة، وافتح لنا أبواب طاعتك، وأعنا ولا تكلنا إلى أنفسنا، وارزقنا أن نبدأ من جديد بنية صادقة. اللهم آمين."
 };
 
-function showCelebration(dayKey, label){
-  var ib = dayCount(dayKey, "ibrahim"), am = dayCount(dayKey, "ammar");
-  var G = dayTarget(dayKey);
-  var st = (ib >= G && am >= G) ? "both" : ((ib >= G || am >= G) ? "one" : "none");
-  var title, sub;
-  if (st === "both") { title = "مبروك للاتنين 🎉"; sub = "إبراهيم وعمار وصّلوا الهدف " + (label || "النهاردة"); }
-  else if (st === "one") {
-    var w = (ib >= G) ? "إبراهيم" : "عمار";
-    title = "مبروك يا " + w + " 🎉";
-    sub = "وصّلت الهدف " + (label || "النهاردة");
-  } else {
-    title = "كل ذكر محسوب 🤍";
-    sub = "لسه الهدف ما اتحققش " + (label || "النهاردة") + " — بكرة أحسن بإذن الله";
-  }
-  document.getElementById("celeTitle").textContent = title;
-  document.getElementById("celeSub").textContent = sub;
-  document.getElementById("celeNums").innerHTML = "إبراهيم: <b>" + arNum(ib) + "</b> · عمار: <b>" + arNum(am) + "</b> — من " + arNum(G);
-  document.getElementById("celeDua").textContent = dua[st];
-  document.getElementById("celeOverlay").classList.remove("hide");
-  try { history.pushState({panel:"cele"}, ""); } catch(e) {}
+var state = { today: "", days: [], totals: { ibrahim: 0, ammar: 0 }, dua: DUAS };
+var email = "", me = "";
+var soundOn = localStorage.getItem("wr_sound") !== "0";
+var pending = JSON.parse(localStorage.getItem("wr_pending") || "[]");
+
+function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+function todayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function planFor(dk) { var d = dk ? new Date(dk + "T12:00:00") : new Date(); return PLAN_DEF[d.getDay()]; }
+function dayTarget(dk) { var p = planFor(dk); return (p && p.target) || 10000; }
+function isMixedDay(dk) { return (dk || state.today || todayKey()) === MIXED_DAY; }
+function dayObj(dk) { for (var i = 0; i < state.days.length; i++) if (state.days[i].d === dk) return state.days[i]; return null; }
+function dayCount(p, dk) { var o = dayObj(dk || state.today || todayKey()); return o ? (Number(o[p]) || 0) : 0; }
+function setSync(t) { var el = document.getElementById("syncLine"); if (el) el.textContent = t || ""; }
+function toast(t) { var el = document.getElementById("toast"); document.getElementById("toastT").textContent = t; el.classList.remove("hide"); clearTimeout(window.__tt); window.__tt = setTimeout(function () { el.classList.add("hide"); }, 2600); }
+
+/* ---------- sound ---------- */
+var _actx = null;
+function ac() { if (!_actx) { try { _actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { _actx = null; } } if (_actx && _actx.state === "suspended") { try { _actx.resume(); } catch (e) { } } return _actx; }
+function tone(f, dur, type, vol, delay) { if (!soundOn) return; var c = ac(); if (!c) return; try { var o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.value = f; o.connect(g); g.connect(c.destination); var t0 = c.currentTime + (delay || 0); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02); } catch (e) { } }
+function sTap() { tone(680, 0.07, "sine", 0.04); }
+function sWin() { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.28, "triangle", 0.05, i * 0.12); }); }
+function paintMute() { var b = document.getElementById("muteBtn"); if (!b) return; b.textContent = soundOn ? "🔊" : "🔇"; b.style.color = soundOn ? "#ffd85e" : "#7f9a94"; }
+document.addEventListener("click", function (e) {
+  if (e.target.closest("#muteBtn")) { soundOn = !soundOn; try { localStorage.setItem("wr_sound", soundOn ? "1" : "0"); } catch (er) { } paintMute(); if (soundOn) sTap(); }
+});
+
+/* ---------- api ---------- */
+function api(q) {
+  var url = API + "?api=1&email=" + encodeURIComponent(email) + "&" + q + "&t=" + Date.now();
+  return fetch(url, { method: "GET", redirect: "follow", cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return null; });
 }
-
-function maybeCelebrate(){
-  if (isMixedDay()) return;
-  var tk = state.today || todayKey();
-  var ib = dayCount(tk, "ibrahim"), am = dayCount(tk, "ammar");
-  var reached = (ib >= dayTarget() || am >= dayTarget());
-  var late = (new Date().getHours() >= 21);
-  if (!reached && !late) return;
-  if (localStorage.getItem("cele_" + tk) === "1") return;
-  if (!reached && ib === 0 && am === 0) return;
-  localStorage.setItem("cele_" + tk, "1");
-  showCelebration(tk, "النهاردة");
-}
-
-document.getElementById("celeClose").addEventListener("click", function(){
-  document.getElementById("celeOverlay").classList.add("hide");
-  try { history.back(); } catch(e) {}
-});
-
-function yesterdayKey(){ var d=new Date(); d.setDate(d.getDate()-1); return todayKey(d); }
-
-function openDayEditor(k){
-  k = k || yesterdayKey();
-  document.getElementById("dayDate").value = k;
-  document.getElementById("dayIb").value = dayCount(k, "ibrahim");
-  document.getElementById("dayAm").value = dayCount(k, "ammar");
-  document.getElementById("dayErr").textContent = "";
-  document.getElementById("dayOverlay").classList.remove("hide");
-  try { history.pushState({panel:"day"}, ""); } catch(e) {}
-}
-
-document.getElementById("editDayBtn").addEventListener("click", function(){ openDayEditor(yesterdayKey()); });
-document.addEventListener("click", function(e){
-  var b = e.target.closest(".rowEdit");
-  if (b) openDayEditor(b.getAttribute("data-day"));
-});
-document.getElementById("dayDate").addEventListener("change", function(){
-  var k = this.value;
-  if (!k) return;
-  document.getElementById("dayIb").value = dayCount(k, "ibrahim");
-  document.getElementById("dayAm").value = dayCount(k, "ammar");
-});
-document.getElementById("dayCancel").addEventListener("click", function(){
-  document.getElementById("dayOverlay").classList.add("hide");
-  try { history.back(); } catch(e) {}
-});
-document.getElementById("daySave").addEventListener("click", function(){
-  var k = document.getElementById("dayDate").value;
-  if (!k) { document.getElementById("dayErr").textContent = "اختار اليوم"; return; }
-  var want = {
-    ibrahim: parseInt(document.getElementById("dayIb").value || "0", 10) || 0,
-    ammar: parseInt(document.getElementById("dayAm").value || "0", 10) || 0
-  };
-  var jobs = [];
-  ["ibrahim","ammar"].forEach(function(p){
-    if (want[p] !== dayCount(k, p)) jobs.push({p: p, v: want[p]});
+function load() {
+  if (!email) return Promise.resolve();
+  return api("ping=1").then(function (s) {
+    if (!s) { setSync("مفيش نت — بيحاول لوحده"); paintAll(); return; }
+    if (s.ok === false && s.err === "auth") { email = ""; me = ""; localStorage.removeItem("wr_email"); localStorage.removeItem("wr_me"); paintAll(); askLogin(s.msg || "الإيميل ده مش مسموح"); return; }
+    applyState(s);
+    reapplyPending();
+    setSync("متزامن ✓");
   });
-  if (!jobs.length) { document.getElementById("dayErr").textContent = "مفيش تغيير"; return; }
-  document.getElementById("dayErr").textContent = "بيتحفظ…";
-  var i = 0, last = null;
-  function next(){
-    if (i >= jobs.length) {
-      if (last) applyState(last);
-      document.getElementById("dayOverlay").classList.add("hide");
-      setSync("اتحفظ ✓");
-      try { history.back(); } catch(e) {}
-      return;
-    }
-    var j = jobs[i++];
-    apiWrite("set=" + encodeURIComponent(j.v) + "&person=" + j.p + "&day=" + k).then(function(s){
-      if (s && s.ok) { last = s; next(); return; }
-      document.getElementById("dayErr").textContent = (s && s.msg) ? s.msg : "مفيش نت — جرب تاني";
-      if (s && s.ok === false && s.err === "auth") askLogin(s.msg || "سجّل إيميلك الأول");
-    });
-  }
-  next();
-});
+}
+function applyState(s) {
+  if (!s || s.ok === false) return;
+  state.today = s.today || state.today;
+  if (Array.isArray(s.days)) state.days = s.days;
+  if (s.totals) state.totals = s.totals;
+  if (s.dua) state.dua = s.dua;
+  try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
+  paintAll();
+}
+function reapplyPending() {
+  if (!pending.length || !me) return;
+  var item = pending.shift();
+  try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { }
+  api("add=" + encodeURIComponent(item.amount) + "&dhikr=" + encodeURIComponent(item.dhikr)).then(function (s) {
+    if (s && s.ok) { applyState(s); if (pending.length) reapplyPending(); }
+  });
+}
 
-document.getElementById("yestCele").addEventListener("click", function(){
-  var d = new Date(); d.setDate(d.getDate() - 1);
-  showCelebration(todayKey(d), "امبارح");
-});
+/* ---------- paint ---------- */
+function paintHeader() {
+  var d = new Date();
+  var wd = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][d.getDay()];
+  var mn = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"][d.getMonth()];
+  document.getElementById("dateLine").innerHTML = wd + "<br>" + arNum(d.getDate()) + " " + mn + " " + arNum(d.getFullYear());
+  var p = planFor();
+  document.getElementById("planPill").textContent = "ذكر النهاردة: " + p.name + " · " + arNum(p.target) + " · الجدول";
+  document.getElementById("planPill").onclick = openWeek;
+}
+function charImg(id, st) {
+  if (st === "win" && WIN[id]) return "anim2/" + id + "-win.webp";
+  if (st === "lose" && LOSE[id]) return "anim2/" + id + "-lose.webp";
+  return "anim2/" + id + ".webp";
+}
+function figHtml(id, st) {
+  var crown = (st === "win") ? '<b class="crown">👑</b>' : "";
+  return '<span class="fig"><img src="' + charImg(id, st) + '" alt="' + CHARS[id].nm + '" loading="lazy" decoding="async">' + crown + "</span>";
+}
+function paintArena() {
+  var tk = state.today || todayKey();
+  var ib = dayCount("ibrahim", tk), am = dayCount("ammar", tk);
+  var g = dayTarget(tk);
+  var mixed = isMixedDay(tk);
+  document.getElementById("bigIb").textContent = arNum(ib);
+  document.getElementById("bigAm").textContent = arNum(am);
+  var ofTxt = mixed ? "مسجّل النهاردة" : ('من <span class="num">' + arNum(g) + "</span>");
+  document.getElementById("ofIb").innerHTML = ofTxt;
+  document.getElementById("ofAm").innerHTML = ofTxt;
+  var pIb = mixed ? 0 : Math.min(100, Math.round(ib * 100 / g));
+  var pAm = mixed ? 0 : Math.min(100, Math.round(am * 100 / g));
+  document.getElementById("miniIb").style.width = pIb + "%";
+  document.getElementById("miniAm").style.width = pAm + "%";
+  document.getElementById("pctIb").textContent = mixed ? "—" : arNum(pIb) + "٪";
+  document.getElementById("pctAm").textContent = mixed ? "—" : arNum(pAm) + "٪";
+  var sum = ib + am, share = sum > 0 ? ib / sum : 0.5;
+  document.getElementById("tugIb").style.width = Math.round(share * 100) + "%";
+  document.getElementById("tugAm").style.width = Math.round((1 - share) * 100) + "%";
+  var a = document.getElementById("ahead");
+  if (ib === am) a.innerHTML = "متعادلين — <span class=\"n\">" + arNum(ib) + "</span> لكل واحد";
+  else if (ib > am) a.innerHTML = "إبراهيم متقدّم بـ <span class=\"n\">" + arNum(ib - am) + "</span> ذكر";
+  else a.innerHTML = "عمار متقدّم بـ <span class=\"n\">" + arNum(am - ib) + "</span> ذكر";
+  var stIb = (ib === am) ? "" : (ib > am ? "win" : "lose");
+  var stAm = (ib === am) ? "" : (am > ib ? "win" : "lose");
+  document.getElementById("figIb").innerHTML = figHtml(WHO.ibrahim, stIb);
+  document.getElementById("figAm").innerHTML = figHtml(WHO.ammar, stAm);
+}
+function paintCard() {
+  var host = document.getElementById("cards");
+  var tk = state.today || todayKey();
+  var p = planFor(tk);
+  var mixed = isMixedDay(tk);
+  var v = me ? dayCount(me, tk) : 0;
+  var g = p.target;
+  var pct = mixed ? 0 : Math.min(100, Math.round(v * 100 / g));
+  var head = '<div class="dhead"><div class="t">' + p.name + '</div><div class="c">' + arNum(v) + "<small>" + (mixed ? "مسجّل النهاردة" : "من " + arNum(g)) + "</small></div></div>";
+  var bar = '<div class="dbar"><i style="width:' + pct + '%"></i></div>';
+  var txt = '<div class="dtxt">' + p.txt + "</div>";
+  var note = mixed ? '<div style="font-size:12.5px;color:#9fb8b0;font-weight:800;margin:2px 0 8px">النهاردة اتسجّل على الذكر القديم — من بكرة الحساب على الجدول الجديد</div>' : "";
+  var add = '<div class="addrow"><button data-add="1">+١</button><button data-add="10">+١٠</button><button data-add="100">+١٠٠</button><button data-add="1000">+١٠٠٠</button></div>' +
+    '<div class="addrow minus"><button data-add="-1">-١</button><button data-add="-10">-١٠</button><button data-add="-100">-١٠٠</button></div>' +
+    '<div class="manrow"><input id="mnum" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم"><button class="inc" data-man="inc">زوّد</button><button class="set" data-man="set">خلّي العدّاد =</button><button class="undo" data-man="undo">ارجع خطوة</button></div>';
+  host.innerHTML = '<div class="dcard">' + head + bar + txt + note + add + "</div>";
+}
+function paintDays() {
+  var tb = document.getElementById("logBody");
+  var rows = "";
+  var wd = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var sorted = (state.days || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).slice(0, 14);
+  if (!sorted.length) { tb.innerHTML = '<tr><td colspan="4" style="color:#9a988a;font-size:13px">لسه مفيش أيام مسجلة</td></tr>'; return; }
+  sorted.forEach(function (o) {
+    var d = new Date(o.d + "T12:00:00");
+    var lbl = wd[d.getDay()] + " " + arNum(d.getDate()) + "/" + arNum(d.getMonth() + 1);
+    var mixed = (o.d === MIXED_DAY);
+    var p = planFor(o.d);
+    var dh = mixed ? "الذكر القديم" : p.name.split(" —")[0];
+    var ib = Number(o.ibrahim) || 0, am = Number(o.ammar) || 0;
+    var g = dayTarget(o.d);
+    var ibOk = !mixed && ib >= g, amOk = !mixed && am >= g;
+    rows += '<tr' + (o.d === (state.today || todayKey()) ? ' class="today"' : "") + ">" +
+      '<td class="d">' + lbl + (mixed ? '<small style="display:block;font-size:10px;font-weight:800;color:#ffd85e;margin-top:2px">يوم تبديل الجدول</small>' : "") + "</td>" +
+      "<td>" + (ibOk ? '<span class="num">' + arNum(ib) + " ✓</span>" : arNum(ib)) + "</td>" +
+      "<td>" + (amOk ? '<span class="num">' + arNum(am) + " ✓</span>" : arNum(am)) + "</td>" +
+      '<td style="font-size:12px;color:#9fb8b0">' + dh + "</td></tr>";
+  });
+  tb.innerHTML = rows;
+}
+function paintAll() { try { paintHeader(); } catch (e) { } try { paintArena(); } catch (e) { } try { paintCard(); } catch (e) { } try { paintDays(); } catch (e) { } paintMute(); }
 
-function paintWeek(){
-  var todayIdx = new Date().getDay();
+/* ---------- actions ---------- */
+function add(amount) {
+  if (!email || !me) { askLogin("سجّل إيميلك الأول"); return; }
+  var tk = state.today || todayKey();
+  var o = dayObj(tk);
+  if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
+  var prev = Number(o[me]) || 0;
+  var next = Math.max(0, prev + amount);
+  o[me] = next;
+  state.totals[me] = Math.max(0, (Number(state.totals[me]) || 0) + (next - prev));
+  try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
+  paintArena(); paintCard(); sTap();
+  setSync("بيتحفظ…");
+  var p = planFor(tk);
+  api("add=" + encodeURIComponent(next - prev) + "&dhikr=" + encodeURIComponent(p.key)).then(function (s) {
+    if (s && s.ok) { applyState(s); setSync("متزامن ✓"); }
+    else { pending.push({ amount: next - prev, dhikr: p.key }); try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { } setSync("مفيش نت — الرقم محفوظ على الموبايل"); }
+  });
+}
+function setVal(v) {
+  if (!email || !me) { askLogin("سجّل إيميلك الأول"); return; }
+  setSync("بيتحفظ…");
+  api("set=" + encodeURIComponent(v) + "&person=" + me).then(function (s) { if (s && s.ok) { applyState(s); setSync("متزامن ✓"); } else setSync("مش عارف أحفظ"); });
+}
+
+/* ---------- celebration ---------- */
+function maybeCelebrate() {
+  if (!me || isMixedDay()) return;
+  var tk = state.today || todayKey();
+  var g = dayTarget(tk);
+  var ib = dayCount("ibrahim", tk), am = dayCount("ammar", tk);
+  if (ib < g && am < g) return;
+  var key = "wr_cele_" + tk;
+  if (localStorage.getItem(key) === "1") return;
+  localStorage.setItem(key, "1");
+  var st = (ib >= g && am >= g) ? "both" : "one";
+  document.getElementById("celeTitle").textContent = st === "both" ? "مبروك للاتنين 🎉" : ("مبروك يا " + (ib >= g ? "إبراهيم" : "عمار") + " 🎉");
+  document.getElementById("celeSub").textContent = "وصّلوا هدف النهاردة — " + planFor(tk).name;
+  document.getElementById("celeNums").innerHTML = "إبراهيم <span class=\"num\">" + arNum(ib) + "</span> · عمار <span class=\"num\">" + arNum(am) + "</span> — من " + arNum(g);
+  document.getElementById("celeDua").textContent = DUAS[st];
+  document.getElementById("celeFig").innerHTML = '<img class="danceFig" src="' + charImg(WHO[ib >= g ? "ibrahim" : "ammar"], "win") + '" alt="">';
+  document.getElementById("celeOverlay").classList.remove("hide");
+  sWin();
+}
+document.getElementById("celeClose").addEventListener("click", function () { document.getElementById("celeOverlay").classList.add("hide"); });
+
+/* ---------- week panel ---------- */
+function openWeek() {
+  var lv = new Date().getDay();
   var html = "";
-  [6,0,1,2,3,4,5].forEach(function(idx){
-    var pl = planFor(new Date(2024,0,7+idx));
-    var isToday = (idx === todayIdx);
-    html += '<div style="display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #f0e9d6;'+(isToday?'background:#fbf7e8;border-radius:10px':'')+'">'+
-      '<div style="min-width:64px;font-weight:800;font-size:14px;color:'+(isToday?'#14513a':'#6b6a5e')+'">'+WEEK[idx]+(isToday?' •':'')+'</div>'+
-      '<div style="flex:1;font-size:14px;font-weight:700;color:#2b3a31">'+pl.name+'<small style="display:block;font-size:12px;font-weight:800;color:#6b6a5e;margin-top:2px">'+arNum(pl.target||TARGET)+' ذكر</small></div>'+
-      (isToday?'<div style="font-size:12px;font-weight:800;color:#14513a;background:#e6f1ea;border-radius:999px;padding:2px 8px">النهاردة</div>':'')+
-      '<button class="editDay" data-day="'+idx+'" style="background:#e6f1ea;color:#14513a;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:800">✎</button>'+
-      '</div>';
+  [6, 0, 1, 2, 3, 4, 5].forEach(function (idx) {
+    var p = PLAN_DEF[idx];
+    var cur = (idx === lv);
+    html += '<li style="padding:10px 11px;border-radius:12px;margin-bottom:7px;border:1px solid ' + (cur ? "#ffd85e" : "#26505f") + ";background:" + (cur ? "#1b2f22" : "#0f2029") + '">' +
+      '<div style="font-weight:900;color:' + (cur ? "#ffd85e" : "#cfe3da") + '">' + ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][idx] + (cur ? " — النهاردة" : "") + "</div>" +
+      '<div style="font-size:13px;color:#cfe3da;line-height:1.9">' + p.name + " — " + arNum(p.target) + " ذكر</div></li>";
   });
   document.getElementById("weekList").innerHTML = html;
+  document.getElementById("weekOverlay").classList.remove("hide");
 }
+document.getElementById("weekClose").addEventListener("click", function () { document.getElementById("weekOverlay").classList.add("hide"); });
 
-var editDay = null;
-function openEditor(idx){
-  editDay = idx;
-  var pl = planFor(new Date(2024,0,7+idx));
-  document.getElementById("editTitle").textContent = "تعديل ذكر " + WEEK[idx];
-  document.getElementById("editName").value = pl.name.replace(" — الصيغة الإبراهيمية","");
-  document.getElementById("editTxt").value = pl.txt;
-  document.getElementById("editErr").textContent = "";
-  document.getElementById("editOverlay").classList.remove("hide");
-  try { history.pushState({panel:"edit"}, ""); } catch(e) {}
+/* ---------- login ---------- */
+function askLogin(msg) {
+  document.getElementById("loginOverlay").classList.remove("hide");
+  document.getElementById("loginErr").textContent = msg || "";
 }
-document.addEventListener("click", function(e){
-  var b = e.target.closest(".editDay");
-  if (b) openEditor(parseInt(b.getAttribute("data-day"),10));
-});
-document.getElementById("editCancel").addEventListener("click", function(){
-  document.getElementById("editOverlay").classList.add("hide");
-  try { history.back(); } catch(e) {}
-});
-document.getElementById("editSave").addEventListener("click", function(){
-  var nm = String(document.getElementById("editName").value || "").trim();
-  var tx = String(document.getElementById("editTxt").value || "").trim();
-  if (!tx) { document.getElementById("editErr").textContent = "اكتب نص الذكر الأول"; return; }
-  document.getElementById("editErr").textContent = "بيتحفظ…";
-  callApi(null, {action:"setplan", day: editDay, name: nm, txt: tx, note:""}).then(function(ok){
-    if (ok) {
-      document.getElementById("editOverlay").classList.add("hide");
-      setSync("اتحفظ ✓");
-      setTimeout(load, 2000);
-      try { history.back(); } catch(e) {}
-    } else {
-      document.getElementById("editErr").textContent = "مفيش نت — جرب تاني";
-    }
-  });
-});
-
-document.getElementById("weekBtn").addEventListener("click", function(){
-  var p = document.getElementById("weekPanel");
-  if (p.classList.contains("hide")) {
-    paintWeek();
-    p.classList.remove("hide");
-    try { history.pushState({panel:"week"}, ""); } catch(e) {}
-  } else {
-    p.classList.add("hide");
-    try { history.back(); } catch(e) {}
-  }
-});
-
-function closePanels(){
-  var p = document.getElementById("weekPanel");
-  if (p) p.classList.add("hide");
-  var e = document.getElementById("editOverlay");
-  if (e) e.classList.add("hide");
-  var c = document.getElementById("celeOverlay");
-  if (c) c.classList.add("hide");
-  var dd = document.getElementById("dayOverlay");
-  if (dd) dd.classList.add("hide");
+function doLogin() {
+  var v = String(document.getElementById("emailInput").value || "").trim().toLowerCase();
+  if (!v || v.indexOf("@") < 1) { document.getElementById("loginErr").textContent = "اكتب إيميل صحيح"; return; }
+  document.getElementById("loginErr").textContent = "بيدخل…";
+  fetch(API + "?api=1&login=1&email=" + encodeURIComponent(v) + "&t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (s) {
+      if (s && s.ok && s.person) {
+        email = v; me = s.person;
+        localStorage.setItem("wr_email", email); localStorage.setItem("wr_me", me);
+        document.getElementById("loginOverlay").classList.add("hide");
+        paintAll(); load();
+      } else { document.getElementById("loginErr").textContent = (s && s.msg) || "الإيميل ده مش مسموح"; }
+    })
+    .catch(function () { document.getElementById("loginErr").textContent = "مفيش نت — جرب تاني"; });
 }
+document.getElementById("loginBtn").addEventListener("click", doLogin);
+document.getElementById("emailInput").addEventListener("keydown", function (e) { if (e.key === "Enter") doLogin(); });
 
-// الرجوع ما يقفلش البرنامج: بنمسك زر الرجوع ونقفل بيه اللوحات بس
-function keepAppOpen(){
-  try { history.pushState({app:1}, ""); } catch(e) {}
-}
-window.addEventListener("popstate", function(){
-  closePanels();
-  keepAppOpen();
+/* ---------- events ---------- */
+document.getElementById("cards").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (b && b.hasAttribute("data-add")) { add(Number(b.getAttribute("data-add"))); return; }
+  if (b && b.getAttribute("data-man") === "inc") { var v = Number(document.getElementById("mnum").value || 0); if (v > 0) { add(v); document.getElementById("mnum").value = ""; } return; }
+  if (b && b.getAttribute("data-man") === "set") { var v2 = document.getElementById("mnum").value; if (v2 !== "") { setVal(Math.max(0, Math.round(Number(v2)))); document.getElementById("mnum").value = ""; } return; }
+  if (b && b.getAttribute("data-man") === "undo") { add(-1); return; }
+});
+window.addEventListener("popstate", function () {
+  ["weekOverlay", "celeOverlay"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("hide"); });
 });
 
-function init(){
-  keepAppOpen();
-  paintDate(); paintDhikr();
-  var cached = localStorage.getItem("wird_state");
-  if (cached) { try { state = JSON.parse(cached); } catch(e){} }
+/* ---------- init ---------- */
+function init() {
+  try { history.pushState({ app: 1 }, ""); } catch (e) { }
+  paintMute();
+  var cached = localStorage.getItem("wr_state");
+  if (cached) { try { var c = JSON.parse(cached); if (c && Array.isArray(c.days)) state = c; } catch (e) { } }
   if (!state.today) state.today = todayKey();
+  email = localStorage.getItem("wr_email") || "";
+  me = localStorage.getItem("wr_me") || "";
   paintAll();
-  if (!email) { askLogin(""); return; }
+  if (!email || !me) { askLogin(""); return; }
   document.getElementById("loginOverlay").classList.add("hide");
-  load();
-  setTimeout(function(){ try { paintAll(); } catch (e) {} }, 900);
-  setTimeout(function(){ try { paintAll(); } catch (e) {} }, 2600);
+  load().then(function () { setTimeout(maybeCelebrate, 400); });
+  setTimeout(function () { try { paintAll(); } catch (e) { } }, 900);
+  setTimeout(function () { try { paintAll(); } catch (e) { } }, 2600);
 }
 if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
 </script>
