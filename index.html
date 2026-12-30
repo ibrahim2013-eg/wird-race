@@ -455,7 +455,15 @@ table th,table td{border-color:var(--edge)}
 .pct{font-size:12.5px;font-weight:900;color:#cfe3da;min-width:38px;text-align:center}
 #pickCharBtn{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:12;width:44px;height:44px;padding:0;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,216,94,.05);border:1px solid rgba(255,216,94,.22);-webkit-tap-highlight-color:transparent}#pickCharBtn svg{width:22px;height:22px;display:block;opacity:.85}#pickCharBtn:active{background:rgba(255,216,94,.16)}
 
-#figAm .fig img{transform:scale(1.16);transform-origin:center bottom}
+/* كل صورة ليها كانفس مختلف، فبنكبّرها بمقدار محسوب عشان الاتنين يقفوا بنفس الطول على نفس الأرضية */
+.figbox .fig img{object-fit:contain !important;object-position:center bottom !important;transform-origin:center bottom}
+.figbox.win .fig img{object-fit:contain !important}
+#figIb .fig img{transform:scale(.99)}
+#figIb.win .fig img{transform:scale(1.01)}
+#figIb.lose .fig img{transform:scale(.98)}
+#figAm .fig img{transform:scale(1.13)}
+#figAm.win .fig img{transform:scale(1.45)}
+#figAm.lose .fig img{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -672,8 +680,11 @@ function paintArena() {
   else a.innerHTML = "عمار متقدّم بـ <span class=\"n\">" + arNum(am - ib) + "</span> ذكر";
   var stIb = (ib === am) ? "" : (ib > am ? "win" : "lose");
   var stAm = (ib === am) ? "" : (am > ib ? "win" : "lose");
-  document.getElementById("figIb").innerHTML = figHtml(WHO.ibrahim, stIb);
-  document.getElementById("figAm").innerHTML = figHtml(WHO.ammar, stAm);
+  var bIb = document.getElementById("figIb"), bAm = document.getElementById("figAm");
+  bIb.innerHTML = figHtml(WHO.ibrahim, stIb);
+  bAm.innerHTML = figHtml(WHO.ammar, stAm);
+  bIb.classList.toggle("win", stIb === "win"); bIb.classList.toggle("lose", stIb === "lose");
+  bAm.classList.toggle("win", stAm === "win"); bAm.classList.toggle("lose", stAm === "lose");
 }
 function paintCard() {
   var host = document.getElementById("cards");
