@@ -569,7 +569,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2026-12-31 16:58";
+var BUILD = "2026-12-31 17:00";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -821,9 +821,8 @@ function add(amount) {
   var o = dayObj(tk);
   if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
   var prev = Number(o[me]) || 0;
-  var capD = dayTarget(tk);
-  /* العدّاد ما يعدّيش هدف اليوم */
-  var next = (prev >= capD) ? prev : Math.min(capD, Math.max(0, prev + amount));
+  /* مفيش سقف: الرقم بيكمل فوق هدف اليوم عادي */
+  var next = Math.max(0, prev + amount);
   o[me] = next;
   state.totals[me] = Math.max(0, (Number(state.totals[me]) || 0) + (next - prev));
   try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
@@ -857,7 +856,7 @@ function setVal(v) {
   if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
   var prev = Number(o[me]) || 0;
   var prevTot = Number(state.totals[me]) || 0;
-  v = Math.min(dayTarget(tk), Math.max(0, v));
+  v = Math.max(0, v);
   o[me] = v;
   state.totals[me] = Math.max(0, prevTot + (v - prev));
   try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
@@ -952,8 +951,7 @@ function addLocal(amount) {
   var o = dayObj(tk);
   if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
   var prev = Number(o[me]) || 0;
-  var capA = dayTarget(tk);
-  var next = (prev >= capA) ? prev : Math.min(capA, Math.max(0, prev + amount));
+  var next = Math.max(0, prev + amount);
   var applied = next - prev;
   if (!applied) return;
   o[me] = next;
