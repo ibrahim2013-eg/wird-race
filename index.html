@@ -475,6 +475,7 @@ table th,table td{border-color:var(--edge)}
         <div class="sub">إبراهيم × عمار</div>
       </div>
       <div style="display:flex;align-items:flex-start;gap:8px">
+        <button id="pushBtn" aria-label="تشغيل الإشعارات" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;background:rgba(255,216,94,.08);border:1px solid rgba(255,216,94,.35);color:#ffd85e">🔔</button>
         <button id="muteBtn" aria-label="كتم الصوت" style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;background:rgba(255,216,94,.08);border:1px solid rgba(255,216,94,.35);color:#ffd85e">🔊</button>
         <div class="date" id="dateLine"></div>
       </div>
@@ -568,7 +569,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2026-12-31 16:36";
+var BUILD = "2026-12-31 16:55";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -832,6 +833,7 @@ function add(amount) {
   qwrite("add=" + encodeURIComponent(next - prev) + "&dhikr=" + encodeURIComponent(p.key) + "&day=" + encodeURIComponent(tk)).then(function (s) {
     if (s && s.ok) {
       if (inflight === 0) applyState(s);
+      relayPing();
       /* لو السيرفر لسه مش شايف الزيادة، منزّلش الرقم على الشاشة */
       var now = dayCount(me, tk);
       if (now < next) {
@@ -961,6 +963,11 @@ function addLocal(amount) {
   paintArena(); paintCard(); sTap();
   setSync("الرقم بيتحفظ لما تقفل العدّاد");
 }
+/* الإشعارات بتتبعت من سكربت تحدّي الذكر بعد كل حفظ */
+var RELAY_URL = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec?wrrelay=1";
+function relayPing() {
+  try { fetch(RELAY_URL, { mode: "no-cors", cache: "no-store" }).catch(function () { }); } catch (e) { }
+}
 function flushCounter() {
   if (!cntAcc || !email || !me) return;
   var amount = cntAcc, k = cntAccKey || planFor(curDay()).key, d = cntAccDay || curDay();
@@ -968,7 +975,7 @@ function flushCounter() {
   var item = { amount: amount, dhikr: k, day: d };
   setSync("بيتحفظ…");
   qwrite("add=" + encodeURIComponent(amount) + "&dhikr=" + encodeURIComponent(k) + "&day=" + encodeURIComponent(d)).then(function (s) {
-    if (s && s.ok) { if (inflight === 0) applyState(s); setSync("متزامن ✓"); }
+    if (s && s.ok) { if (inflight === 0) applyState(s); setSync("متزامن ✓"); relayPing(); }
     else {
       pending.push(item);
       try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { }
@@ -1056,5 +1063,86 @@ function init() {
 }
 if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
 </script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+/* OneSignal: register this device so the server can push while the app is closed */
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+var OS_APP_ID = "f28e9748-ad89-4882-88e9-7dc30e1ef6d5";
+var _osWho = "";
+function osEnsureSub(OS){
+  try {
+    if (!OS || !OS.User || !OS.User.PushSubscription) return;
+    var perm = (OS.Notifications && OS.Notifications.permission) || (window.Notification && Notification.permission);
+    var sub = OS.User.PushSubscription;
+    if (perm === "granted" && sub.optedIn === false){
+      Promise.resolve(sub.optIn()).then(function(){
+        if (me) { try { OS.login(me); } catch (e) {} }
+      }).catch(function(e){ try { __pushErr = "optin:" + String(e && e.message || e).slice(0,140); } catch (e2) {} });
+      return;
+    }
+    if (perm === "granted" && sub.optedIn === true && me && OS.User.externalId !== me){
+      try { OS.login(me); } catch (e) {}
+    }
+  } catch (e) {}
+}
+function osLogin(OS){
+  try { if (me && me !== _osWho) { _osWho = me; OS.login(me); } } catch (e) {}
+}
+/* register the worker ourselves so the SDK always has one, even if its own timing fails */
+try {
+  if (navigator.serviceWorker && navigator.serviceWorker.register) {
+    navigator.serviceWorker.register("/wird-race/OneSignalSDKWorker.js", { scope: "/wird-race/" }).catch(function(){});
+  }
+} catch (e) {}
+var OS_VAPID = "BMzCIzYqtgz2Bx7S6aPVK6lDWets7kGm-pgo2H4RixFikUaNIoPqjPBBOEWMAfeFjuT9mAvbe-lckGi6vvNEiW0";
+function osB64(s){
+  var p = (s + "=".repeat((4 - s.length % 4) % 4)).replace(/-/g,"+").replace(/_/g,"/");
+  var raw = atob(p), out = new Uint8Array(raw.length);
+  for (var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+var __selfSubDone = false;
+async function osSelfSub(OS){
+  try {
+    if (__selfSubDone || !OS || !OS.User || !OS.User.PushSubscription) return;
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (!navigator.serviceWorker) return;
+    var reg = await navigator.serviceWorker.getRegistration("/wird-race/");
+    if (!reg || !reg.active || !reg.pushManager) return;
+    var ps = await reg.pushManager.getSubscription();
+    if (!ps){
+      ps = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: osB64(OS_VAPID) });
+      try { __pushErr = "selfsub:ok"; } catch(e){}
+    }
+    __selfSubDone = true;
+    try { if (me) OS.login(me); } catch(e){}
+    try { await OS.User.PushSubscription.optIn(); } catch(e){ __pushErr = "selfin:" + String(e && e.message || e).slice(0,140); }
+  } catch(e){ try { __pushErr = "selfsub:" + String(e && e.message || e).slice(0,140); } catch(e2){} }
+}
+OneSignalDeferred.push(async function(OS){
+  try {
+    await OS.init({
+      appId: OS_APP_ID,
+      path: "/",
+      serviceWorkerParam: { scope: "/wird-race/" },
+      serviceWorkerPath: "wird-race/OneSignalSDKWorker.js",
+      serviceWorkerOverrideForTypical: true,
+      promptOptions: { slidedown: { prompts: [] } }
+    });
+  } catch (e) { try { __pushErr = "init:" + String(e && e.message || e).slice(0,140); } catch (e2) {} }
+  window.__OS = OS;
+  osLogin(OS);
+  osEnsureSub(OS);
+  setInterval(function(){ osLogin(OS); osEnsureSub(OS);  }, 5000);
+});
+document.addEventListener("click", function(e){
+  var b = e.target.closest("#pushBtn");
+  if (!b) return;
+  if (window.__OS && window.__OS.Notifications) {
+    try { window.__OS.Notifications.requestPermission(); } catch (err) {}
+  }
+});
+</script>
+
 </body>
 </html>
