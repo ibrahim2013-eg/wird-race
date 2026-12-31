@@ -569,7 +569,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2026-12-31 17:20";
+var BUILD = "2027-01-01 01:35";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -849,10 +849,25 @@ function add(amount) {
     else { pending.push({ amount: next - prev, dhikr: p.key, day: tk }); try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { } setSync("مفيش نت — الرقم محفوظ على الموبايل"); }
   });
 }
+/* أي «خلّي العدّاد =» بيلغي أي كتابة متأخرة لنفس اليوم قبل ما يتبعت */
+function cancelPendingFor(d){
+  try {
+    if (cntAcc && (!cntAccDay || cntAccDay === d)) { cntAcc = 0; cntAccDay = ""; saveCntAcc(); }
+  } catch (e) {}
+  try {
+    if (pending && pending.length) {
+      pending = pending.filter(function(it){
+        return !(it && it.action === "add" && (!it.day || it.day === d));
+      });
+      localStorage.setItem("wr_pending", JSON.stringify(pending));
+    }
+  } catch (e) {}
+}
 function setVal(v) {
   if (!email || !me) { askLogin("سجّل إيميلك الأول"); return; }
   /* الرقم بيتغيّر على الشاشة فورًا من غير ما نستنى السيرفر، ولو الحفظ فشل بنرجّعه */
   var tk = curDay();
+  cancelPendingFor(tk);
   var o = dayObj(tk);
   if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
   var prev = Number(o[me]) || 0;
