@@ -569,7 +569,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2026-12-31 17:15";
+var BUILD = "2026-12-31 17:20";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -675,16 +675,17 @@ function load() {
     setSync("متزامن ✓");
   });
 }
+var stateFrozen = false;
 function applyState(s) {
   if (!s || s.ok === false) return;
   /* اليوم بيتثبّت أول ما الصفحة تفتح — ما بيتغيّرش في نص العدّ */
   if (!dayLock) { dayLock = s.today || state.today || todayKey(); }
   state.today = dayLock;
-  /* ما نستبدلش الأرقام اللي على الشاشة برد قديم وقت ما فيه كتابات لسه ماشية */
-  var _busy = (inflight > 0) || (pending && pending.length);
-  if (!_busy) {
+  /* الرقم بيتثبت أول ما يظهر على الشاشة: بعد كده مفيش رد سيرفر ولا تحديث دوري بيغيّره — الضغط بس */
+  if (!stateFrozen) {
     if (Array.isArray(s.days)) state.days = s.days;
     if (s.totals) state.totals = s.totals;
+    stateFrozen = true;
   }
   if (s.dua) state.dua = s.dua;
   try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
@@ -867,12 +868,8 @@ function setVal(v) {
       if (inflight === 0) applyState(s);
       setSync("متزامن ✓");
     } else {
-      /* ما اتحفظش: نرجّع الرقم زي ما كان */
-      var o2 = dayObj(tk);
-      if (o2) { o2[me] = prev; state.totals[me] = prevTot; }
-      try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
-      paintArena(); paintCard();
-      setSync("مش عارف أحفظ");
+      /* ما اتحفظش: الرقم بيفضل زي ما هو على الشاشة — مفيش رجوع لوحده */
+      setSync("الرقم ثابت على الشاشة — مش اتحفظ");
     }
   });
 }
