@@ -635,6 +635,10 @@ function api(q) {
 }
 /* كل الكتابات بتتصفّ في طابور واحد، ورد السيرفر ما ينزلش على الشاشة لو حصلت كتابة بعده */
 var writeChain = Promise.resolve(), writeSeq = 0, inflight = 0, dayLock = "";
+/* الشاشة الكبيرة: بنجمع الضغطات محليًا وبنبعت مجموعها مرة واحدة لما يقفل */
+var cntAcc = Number(localStorage.getItem("wr_cntacc") || 0) || 0;
+var cntAccDay = localStorage.getItem("wr_cntacc_day") || "";
+var cntAccKey = localStorage.getItem("wr_cntacc_key") || "";
 function curDay() { return dayLock || state.today || todayKey(); }
 function qwrite(q) {
   writeSeq++; inflight++;
@@ -655,6 +659,7 @@ function load() {
     if (seq0 !== writeSeq || inflight > 0) { setTimeout(function () { try { load(); } catch (e) { } }, 1500); return; }
     applyState(s);
     reapplyPending();
+    try { if (cntAcc) flushCounter(); } catch (e) { }
     setSync("متزامن ✓");
   });
 }
@@ -910,6 +915,48 @@ function paintCounter() {
   document.getElementById("cntBig").style.background = (!mixed && v >= g)
     ? "linear-gradient(180deg,#ffd85e,#c9a227)" : "linear-gradient(180deg,#14a76c,#0a6b43)";
 }
+function saveCntAcc() {
+  try {
+    if (cntAcc) {
+      localStorage.setItem("wr_cntacc", String(cntAcc));
+      localStorage.setItem("wr_cntacc_day", cntAccDay);
+      localStorage.setItem("wr_cntacc_key", cntAccKey);
+    } else {
+      localStorage.removeItem("wr_cntacc"); localStorage.removeItem("wr_cntacc_day"); localStorage.removeItem("wr_cntacc_key");
+    }
+  } catch (e) { }
+}
+function addLocal(amount) {
+  if (!email || !me) return;
+  var tk = curDay();
+  var o = dayObj(tk);
+  if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
+  var prev = Number(o[me]) || 0;
+  var next = Math.max(0, prev + amount);
+  var applied = next - prev;
+  if (!applied) return;
+  o[me] = next;
+  state.totals[me] = Math.max(0, (Number(state.totals[me]) || 0) + applied);
+  cntAcc += applied; cntAccDay = tk; cntAccKey = planFor(tk).key; saveCntAcc();
+  try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
+  paintArena(); paintCard(); sTap();
+  setSync("الرقم بيتحفظ لما تقفل العدّاد");
+}
+function flushCounter() {
+  if (!cntAcc || !email || !me) return;
+  var amount = cntAcc, k = cntAccKey || planFor(curDay()).key, d = cntAccDay || curDay();
+  cntAcc = 0; cntAccDay = ""; cntAccKey = ""; saveCntAcc();
+  var item = { amount: amount, dhikr: k, day: d };
+  setSync("بيتحفظ…");
+  qwrite("add=" + encodeURIComponent(amount) + "&dhikr=" + encodeURIComponent(k) + "&day=" + encodeURIComponent(d)).then(function (s) {
+    if (s && s.ok) { if (inflight === 0) applyState(s); setSync("متزامن ✓"); }
+    else {
+      pending.push(item);
+      try { localStorage.setItem("wr_pending", JSON.stringify(pending)); } catch (e) { }
+      setSync("مفيش نت — الرقم محفوظ على الموبايل");
+    }
+  });
+}
 function openCounter() {
   if (!me) { askLogin("سجّل إيميلك الأول"); return; }
   cntOpen = true;
@@ -918,6 +965,7 @@ function openCounter() {
   try { document.body.style.overflow = "hidden"; } catch (e) { }
 }
 function closeCounter() {
+  try { flushCounter(); } catch (e) { }
   cntOpen = false;
   var el = document.getElementById("cntOverlay");
   if (el) el.classList.add("hide");
@@ -958,10 +1006,13 @@ document.getElementById("cards").addEventListener("click", function (e) {
   if (b && b.getAttribute("data-man") === "undo") { add(-1); return; }
 });
 document.addEventListener("click", function (e) {
-  if (e.target.closest("#cntBig")) { if (cntOpen) { add(1); paintCounter(); } return; }
+  if (e.target.closest("#cntBig")) { if (cntOpen) { addLocal(1); paintCounter(); } return; }
   if (e.target.closest("#cntClose")) { closeCounter(); return; }
 });
+document.addEventListener("visibilitychange", function () { if (document.hidden) { try { flushCounter(); } catch (e) { } } });
+window.addEventListener("pagehide", function () { try { flushCounter(); } catch (e) { } });
 window.addEventListener("popstate", function () {
+  try { flushCounter(); } catch (e) { }
   ["weekOverlay", "celeOverlay", "cntOverlay"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("hide"); });
   cntOpen = false;
   try { document.body.style.overflow = ""; } catch (e) { }
