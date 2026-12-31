@@ -568,6 +568,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
+var BUILD = "2026-12-31 16:36";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -648,6 +649,16 @@ function qwrite(q) {
   }).catch(function () { inflight = 0; return null; });
   return writeChain;
 }
+function checkBuild() {
+  try { if (sessionStorage.getItem("wr_reloaded") === BUILD) return; } catch (e) { }
+  fetch("index.html?bc=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = t.match(/var BUILD = "([^"]+)"/);
+    if (m && m[1] && m[1] !== BUILD) {
+      try { sessionStorage.setItem("wr_reloaded", m[1]); } catch (e) { }
+      location.replace(location.pathname + "?v=" + Date.now());
+    }
+  }).catch(function () { });
+}
 function load() {
   if (!email) return Promise.resolve();
   if (inflight > 0) { setTimeout(function () { try { load(); } catch (e) { } }, 1200); return Promise.resolve(); }
@@ -668,8 +679,12 @@ function applyState(s) {
   /* اليوم بيتثبّت أول ما الصفحة تفتح — ما بيتغيّرش في نص العدّ */
   if (!dayLock) { dayLock = s.today || state.today || todayKey(); }
   state.today = dayLock;
-  if (Array.isArray(s.days)) state.days = s.days;
-  if (s.totals) state.totals = s.totals;
+  /* ما نستبدلش الأرقام اللي على الشاشة برد قديم وقت ما فيه كتابات لسه ماشية */
+  var _busy = (inflight > 0) || (pending && pending.length);
+  if (!_busy) {
+    if (Array.isArray(s.days)) state.days = s.days;
+    if (s.totals) state.totals = s.totals;
+  }
   if (s.dua) state.dua = s.dua;
   try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
   paintAll();
@@ -805,7 +820,9 @@ function add(amount) {
   var o = dayObj(tk);
   if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
   var prev = Number(o[me]) || 0;
-  var next = Math.max(0, prev + amount);
+  var capD = dayTarget(tk);
+  /* العدّاد ما يعدّيش هدف اليوم */
+  var next = (prev >= capD) ? prev : Math.min(capD, Math.max(0, prev + amount));
   o[me] = next;
   state.totals[me] = Math.max(0, (Number(state.totals[me]) || 0) + (next - prev));
   try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
@@ -838,6 +855,7 @@ function setVal(v) {
   if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
   var prev = Number(o[me]) || 0;
   var prevTot = Number(state.totals[me]) || 0;
+  v = Math.min(dayTarget(tk), Math.max(0, v));
   o[me] = v;
   state.totals[me] = Math.max(0, prevTot + (v - prev));
   try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
@@ -932,7 +950,8 @@ function addLocal(amount) {
   var o = dayObj(tk);
   if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
   var prev = Number(o[me]) || 0;
-  var next = Math.max(0, prev + amount);
+  var capA = dayTarget(tk);
+  var next = (prev >= capA) ? prev : Math.min(capA, Math.max(0, prev + amount));
   var applied = next - prev;
   if (!applied) return;
   o[me] = next;
@@ -1030,6 +1049,7 @@ function init() {
   paintAll();
   if (!email || !me) { askLogin(""); return; }
   document.getElementById("loginOverlay").classList.add("hide");
+  try { checkBuild(); } catch (e) { }
   load().then(function () { setTimeout(maybeCelebrate, 400); });
   setTimeout(function () { try { paintAll(); } catch (e) { } }, 900);
   setTimeout(function () { try { paintAll(); } catch (e) { } }, 2600);
