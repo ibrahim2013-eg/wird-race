@@ -723,8 +723,10 @@ function paintArena() {
   var stIb = (ib === am) ? "" : (ib > am ? "win" : "lose");
   var stAm = (ib === am) ? "" : (am > ib ? "win" : "lose");
   var bIb = document.getElementById("figIb"), bAm = document.getElementById("figAm");
-  bIb.innerHTML = figHtml(WHO.ibrahim, stIb);
-  bAm.innerHTML = figHtml(WHO.ammar, stAm);
+  /* الصورة بتتبني بس لما المقاتل أو حالته تتغيّر — مش مع كل ضغطة، عشان الشاشة ما تتقلش */
+  var kIb = WHO.ibrahim + "|" + stIb, kAm = WHO.ammar + "|" + stAm;
+  if (bIb.getAttribute("data-fig") !== kIb) { bIb.innerHTML = figHtml(WHO.ibrahim, stIb); bIb.setAttribute("data-fig", kIb); }
+  if (bAm.getAttribute("data-fig") !== kAm) { bAm.innerHTML = figHtml(WHO.ammar, stAm); bAm.setAttribute("data-fig", kAm); }
   bIb.classList.toggle("win", stIb === "win"); bIb.classList.toggle("lose", stIb === "lose");
   bAm.classList.toggle("win", stAm === "win"); bAm.classList.toggle("lose", stAm === "lose");
 }
@@ -825,8 +827,30 @@ function add(amount) {
 }
 function setVal(v) {
   if (!email || !me) { askLogin("سجّل إيميلك الأول"); return; }
+  /* الرقم بيتغيّر على الشاشة فورًا من غير ما نستنى السيرفر، ولو الحفظ فشل بنرجّعه */
+  var tk = curDay();
+  var o = dayObj(tk);
+  if (!o) { o = { d: tk, ibrahim: 0, ammar: 0 }; state.days.unshift(o); }
+  var prev = Number(o[me]) || 0;
+  var prevTot = Number(state.totals[me]) || 0;
+  o[me] = v;
+  state.totals[me] = Math.max(0, prevTot + (v - prev));
+  try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
+  paintArena(); paintCard(); sTap();
   setSync("بيتحفظ…");
-  qwrite("set=" + encodeURIComponent(v) + "&person=" + me + "&day=" + encodeURIComponent(curDay())).then(function (s) { if (s && s.ok) { if (inflight === 0) applyState(s); setSync("متزامن ✓"); } else setSync("مش عارف أحفظ"); });
+  qwrite("set=" + encodeURIComponent(v) + "&person=" + me + "&day=" + encodeURIComponent(tk)).then(function (s) {
+    if (s && s.ok) {
+      if (inflight === 0) applyState(s);
+      setSync("متزامن ✓");
+    } else {
+      /* ما اتحفظش: نرجّع الرقم زي ما كان */
+      var o2 = dayObj(tk);
+      if (o2) { o2[me] = prev; state.totals[me] = prevTot; }
+      try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
+      paintArena(); paintCard();
+      setSync("مش عارف أحفظ");
+    }
+  });
 }
 
 /* ---------- celebration ---------- */
