@@ -569,7 +569,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2026-12-31 17:00";
+var BUILD = "2026-12-31 17:15";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -775,7 +775,7 @@ function paintCard() {
   var note = "";
   var add = '<div class="addrow"><button data-add="1">+١</button><button data-add="10">+١٠</button><button data-add="100">+١٠٠</button></div>' +
     '<div class="addrow minus"><button data-add="-1">-١</button><button data-add="-10">-١٠</button><button data-add="-100">-١٠٠</button></div>' +
-    '<div class="manrow"><input id="mnum" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم"><button class="inc" data-man="inc">زوّد</button><button class="set" data-man="set">خلّي العدّاد =</button><button class="undo" data-man="undo">ارجع خطوة</button></div>';
+    '<div class="manrow"><input id="mnum" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم"><button class="inc" data-man="inc">زوّد</button><button class="set" data-man="set">خلّي العدّاد =</button></div>';
   host.innerHTML = '<div class="dcard">' + head + bar + txt + note + add + "</div>";
 }
 function dayOutcome(d, ib, am) {
@@ -1030,7 +1030,6 @@ document.getElementById("cards").addEventListener("click", function (e) {
   if (b && b.hasAttribute("data-add")) { add(Number(b.getAttribute("data-add"))); return; }
   if (b && b.getAttribute("data-man") === "inc") { var v = Number(document.getElementById("mnum").value || 0); if (v > 0) { add(v); document.getElementById("mnum").value = ""; } return; }
   if (b && b.getAttribute("data-man") === "set") { var v2 = document.getElementById("mnum").value; if (v2 !== "") { setVal(Math.max(0, Math.round(Number(v2)))); document.getElementById("mnum").value = ""; } return; }
-  if (b && b.getAttribute("data-man") === "undo") { add(-1); return; }
 });
 document.addEventListener("click", function (e) {
   if (e.target.closest("#cntBig")) { if (cntOpen) { addLocal(1); paintCounter(); } return; }
