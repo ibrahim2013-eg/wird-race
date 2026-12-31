@@ -569,7 +569,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2026-12-31 16:55";
+var BUILD = "2026-12-31 16:58";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -966,7 +966,10 @@ function addLocal(amount) {
 /* الإشعارات بتتبعت من سكربت تحدّي الذكر بعد كل حفظ */
 var RELAY_URL = "https://script.google.com/macros/s/AKfycbyxjLtKb4Al5JupFHP1AFdPgS2SyRYpUtIJUeoUOaiQHzfy3c0ftmVucBO12ct5DlQ0wQ/exec?wrrelay=1";
 function relayPing() {
-  try { fetch(RELAY_URL, { mode: "no-cors", cache: "no-store" }).catch(function () { }); } catch (e) { }
+  try {
+    var u = RELAY_URL + "&t=" + Date.now();
+    fetch(u, { mode: "no-cors", cache: "no-store" }).catch(function () { });
+  } catch (e) { }
 }
 function flushCounter() {
   if (!cntAcc || !email || !me) return;
