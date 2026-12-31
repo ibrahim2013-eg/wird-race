@@ -569,7 +569,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2027-01-01 01:35";
+var BUILD = "2027-01-01 01:42";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -826,7 +826,7 @@ function add(amount) {
   var next = Math.max(0, prev + amount);
   o[me] = next;
   state.totals[me] = Math.max(0, (Number(state.totals[me]) || 0) + (next - prev));
-  try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
+  saveStateSoon();
   paintArena(); paintCard(); sTap();
   setSync("بيتحفظ…");
   var p = planFor(tk);
@@ -850,6 +850,12 @@ function add(amount) {
   });
 }
 /* أي «خلّي العدّاد =» بيلغي أي كتابة متأخرة لنفس اليوم قبل ما يتبعت */
+var _saveT = 0;
+function saveStateSoon(){
+  if (_saveT) return;
+  _saveT = setTimeout(function(){ _saveT = 0; try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { } }, 250);
+}
+function saveStateNow(){ try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { } }
 function cancelPendingFor(d){
   try {
     if (cntAcc && (!cntAccDay || cntAccDay === d)) { cntAcc = 0; cntAccDay = ""; saveCntAcc(); }
@@ -969,7 +975,7 @@ function addLocal(amount) {
   o[me] = next;
   state.totals[me] = Math.max(0, (Number(state.totals[me]) || 0) + applied);
   cntAcc += applied; cntAccDay = tk; cntAccKey = planFor(tk).key; saveCntAcc();
-  try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
+  saveStateSoon();
   paintArena(); paintCard(); sTap();
   setSync("الرقم بيتحفظ لما تقفل العدّاد");
 }
