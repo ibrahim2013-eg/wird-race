@@ -29,10 +29,11 @@
   #ground:after{content:"";position:absolute;inset:0;opacity:.22;
     background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.12) 22px 23px)}
 
-  .fighter{position:absolute;bottom:16%;display:flex;flex-direction:column;align-items:center;
+  #ring{position:absolute;inset:0;max-width:620px;margin:0 auto}
+  .fighter{position:absolute;bottom:9%;display:flex;flex-direction:column;align-items:center;
     will-change:transform;transition:transform .09s ease-out}
-  #fMe{right:5%}
-  #fOp{left:5%}
+  #fMe{right:2%}
+  #fOp{left:2%}
   .spr{background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;
     background-size:auto 100%;will-change:background-position;transition:filter .05s}
   #sMe{transform:scaleX(-1)}
@@ -93,19 +94,20 @@
   <div id="sky"></div>
   <div id="ground"></div>
 
-  <div class="fighter" id="fMe">
-    <div class="barwrap"><i id="bMe"></i></div>
-    <div class="name">إبراهيم <span id="nMe">٠</span></div>
-    <div class="spr" id="sMe"></div>
-  </div>
+  <div id="ring">
+    <div class="fighter" id="fMe">
+      <div class="barwrap"><i id="bMe"></i></div>
+      <div class="spr" id="sMe"></div>
+      <div class="name">إبراهيم <span id="nMe">٠</span></div>
+    </div>
 
-  <div class="fighter" id="fOp">
-    <div class="barwrap"><i id="bOp"></i></div>
-    <div class="name">عمار <span id="nOp">٠</span></div>
-    <div class="spr" id="sOp"></div>
+    <div class="fighter" id="fOp">
+      <div class="barwrap"><i id="bOp"></i></div>
+      <div class="spr" id="sOp"></div>
+      <div class="name">عمار <span id="nOp">٠</span></div>
+    </div>
+    <div id="spark"></div>
   </div>
-
-  <div id="spark"></div>
   <div id="off">سجّل إيميلك في البرنامج الأول، وبعدين ارجع هنا.</div>
 </div>
 
@@ -191,10 +193,10 @@ function drawFrame(who, key, idx){
 }
 function sizeSprites(){
   var st=document.getElementById("stage");
-  var w=st.clientWidth||360, h=st.clientHeight||300;
-  var byW=Math.floor((w*0.88)/(2*FW));
+  var w=Math.min(st.clientWidth||360, 620), h=st.clientHeight||300;
+  var byW=Math.floor((w*0.9)/(2*FW));
   var byH=Math.floor((h*0.66)/FH);
-  SC=Math.max(3,Math.min(7,Math.min(byW,byH)));
+  SC=Math.max(3,Math.min(8,Math.min(byW,byH)));
   var W=FW*SC, H=FH*SC;
   ["sMe","sOp"].forEach(function(id){
     var e=document.getElementById(id); e.style.width=W+"px"; e.style.height=H+"px";
@@ -247,7 +249,7 @@ function hitFx(who, el, power){
 
   var stage=document.getElementById("stage");
   var sp=document.getElementById("spark");
-  var r1=el.getBoundingClientRect(), r2=stage.getBoundingClientRect();
+  var r1=el.getBoundingClientRect(), r2=document.getElementById("ring").getBoundingClientRect();
   sp.style.left=(r1.left-r2.left+r1.width*0.5)+"px";
   sp.style.top =(r1.top-r2.top+r1.height*0.4)+"px";
   sp.classList.remove("go"); void sp.offsetWidth; sp.classList.add("go");
