@@ -141,7 +141,8 @@ var BUSY = { Me:false, Op:false };
 function ar(n){ return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];}); }
 function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function planFor(){ return PLAN[new Date().getDay()] || PLAN[5]; }
-function loadImg(src){ return new Promise(function(res){ var i=new Image(); i.onload=function(){res(i);}; i.onerror=function(){res(null);}; i.src=src; }); }
+var IMGV="3";
+function loadImg(src){ return new Promise(function(res){ var i=new Image(); i.onload=function(){res(i);}; i.onerror=function(){res(null);}; i.src=src+"?v="+IMGV; }); }
 
 /* ---------- الصوت ---------- */
 var AC=null, hitBuf=null;
@@ -202,6 +203,14 @@ function sizeSprites(){
     var e=document.getElementById(id); e.style.width=W+"px"; e.style.height=H+"px";
   });
   ["bMe","bOp"].forEach(function(id){ document.getElementById(id).parentNode.style.width=Math.round(W*0.6)+"px"; });
+  /* تقريب المقاتلين من بعض: الفراغ في نص الصورة مش بيتشاف */
+  var ringW=document.getElementById("ring").clientWidth||w;
+  var m=Math.round(ringW*0.02);
+  var gap=ringW-2*m-48*SC;
+  var want=Math.round(ringW*0.12);
+  var pull=Math.max(0,Math.round((gap-want)/2));
+  document.getElementById("fOp").style.marginLeft=pull+"px";
+  document.getElementById("fMe").style.marginRight=pull+"px";
   drawFrame("Me","idle",0); drawFrame("Op","idle",0);
 }
 var idleT=0, idleI=0;
