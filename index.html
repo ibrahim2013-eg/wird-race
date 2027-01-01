@@ -77,6 +77,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .dhead .c small{font-size:13px;color:var(--muted);font-weight:700}
 .dbar{height:10px;background:#efe9d6;border-radius:999px;overflow:hidden;margin:7px 0 8px}
 .dbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#1f9a63,#0c4d32);transition:width .35s ease}
+.dcard .c small.goalTap{border-bottom:1px dashed rgba(12,77,50,.45);cursor:pointer}
 .dtxt{font-size:16px;line-height:1.95;font-weight:600;color:#2b3a31;text-align:center;background:#fbf7e8;border:1px solid #efe5cb;border-radius:14px;padding:9px 10px;margin-bottom:8px}
 .dtxt.long{max-height:104px;overflow:hidden;position:relative}
 .dtxt.long:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,rgba(251,247,232,0),#fbf7e8)}
@@ -530,6 +531,26 @@ table th,table td{border-color:var(--edge)}
   </div>
 </div>
 
+<div class="overlay hide" id="goalOverlay">
+  <div class="pick">
+    <h3 id="goalTitle">هدف الذكر</h3>
+    <p style="font-size:13px;color:#cfe3da;font-weight:800;margin:0 0 10px">هدف اليوم = الصبح + المساء</p>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:10px">
+      <div style="flex:1;text-align:center">
+        <div style="font-size:13px;font-weight:900;margin-bottom:6px">الصبح</div>
+        <input id="goalM" type="number" inputmode="numeric" min="0" style="width:100%;padding:12px;border-radius:14px;border:2px solid #d9d3c2;font-family:inherit;font-size:22px;font-weight:900;text-align:center">
+      </div>
+      <div style="flex:1;text-align:center">
+        <div style="font-size:13px;font-weight:900;margin-bottom:6px">المساء</div>
+        <input id="goalE" type="number" inputmode="numeric" min="0" style="width:100%;padding:12px;border-radius:14px;border:2px solid #d9d3c2;font-family:inherit;font-size:22px;font-weight:900;text-align:center">
+      </div>
+    </div>
+    <div id="goalErr" style="font-size:13px;font-weight:800;color:#a13b2b;min-height:18px"></div>
+    <button id="goalSave" style="width:100%;padding:14px;border:0;border-radius:16px;font-family:inherit;font-size:17px;font-weight:900;background:linear-gradient(180deg,#14a76c,#0a6b43);color:#04150d">اتحفظ</button>
+    <button class="ghost" id="goalClose" style="margin-top:10px">رجوع</button>
+  </div>
+</div>
+
 <div class="overlay hide" id="cntOverlay">
   <div class="pick" style="text-align:center;max-width:460px">
     <h3 id="cntTitle">—</h3>
@@ -569,7 +590,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2027-01-01 01:42";
+var BUILD = "2027-01-01 12:08";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -612,7 +633,18 @@ function planFor(dk) {
   if (dk && dk <= MIXED_DAY) return OLD_PLAN[d.getDay()] || PLAN_DEF[d.getDay()];
   return PLAN_DEF[d.getDay()];
 }
-function dayTarget(dk) { var p = planFor(dk); return (p && p.target) || 10000; }
+function dayKeyFor(dk) { var p = planFor(dk); return (p && p.key) || ""; }
+function goalPair(dk) {
+  var k = dayKeyFor(dk);
+  var g = (state.wgoals || {})[k];
+  if (g && (Number(g.m) + Number(g.e)) > 0) return { m: Number(g.m) || 0, e: Number(g.e) || 0 };
+  var t = (planFor(dk) && planFor(dk).target) || 10000;
+  return { m: t, e: 0 };
+}
+function dayTarget(dk) {
+  var g = goalPair(dk);
+  return (g.m + g.e) || 10000;
+}
 function isMixedDay(dk) { return (dk || curDay()) === MIXED_DAY; }
 function dayObj(dk) { for (var i = 0; i < state.days.length; i++) if (state.days[i].d === dk) return state.days[i]; return null; }
 function dayCount(p, dk) { var o = dayObj(dk || curDay()); return o ? (Number(o[p]) || 0) : 0; }
@@ -687,6 +719,7 @@ function applyState(s) {
     if (s.totals) state.totals = s.totals;
     stateFrozen = true;
   }
+  if (s.wgoals) state.wgoals = s.wgoals;
   if (s.dua) state.dua = s.dua;
   try { localStorage.setItem("wr_state", JSON.stringify(state)); } catch (e) { }
   paintAll();
@@ -707,7 +740,7 @@ function paintHeader() {
   var mn = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"][d.getMonth()];
   document.getElementById("dateLine").innerHTML = wd + "<br>" + arNum(d.getDate()) + " " + mn + " " + arNum(d.getFullYear());
   var p = planFor();
-  document.getElementById("planPill").textContent = "ذكر النهاردة: " + p.name + " · " + arNum(p.target) + " · الجدول";
+  document.getElementById("planPill").textContent = "ذكر النهاردة: " + p.name + " · " + arNum(dayTarget()) + " · الجدول";
   document.getElementById("planPill").onclick = openWeek;
 }
 function charImg(id, st) {
@@ -756,9 +789,9 @@ function paintCard() {
   var host = document.getElementById("cards");
   /* لو الكارت موجود، بنحدّث الأرقام مكانها بدل ما نعيد بناءه — الإصبع ما يقعش على زرار بيتشال */
   if (host.querySelector(".dcard")) {
-    var tk0 = curDay(), p0 = planFor(tk0), v0 = me ? dayCount(me, tk0) : 0, g0 = p0.target;
+    var tk0 = curDay(), p0 = planFor(tk0), v0 = me ? dayCount(me, tk0) : 0, g0 = dayTarget(tk0);
     var c0 = host.querySelector(".dcard .dhead .c");
-    if (c0) c0.innerHTML = arNum(v0) + "<small>من " + arNum(g0) + "</small>";
+    if (c0) c0.innerHTML = arNum(v0) + '<small class="goalTap">من ' + arNum(g0) + "</small>";
     var b0 = host.querySelector(".dcard .dbar i");
     if (b0) b0.style.width = (g0 ? Math.min(100, Math.round(v0 * 100 / g0)) : 0) + "%";
     if (cntOpen) { try { paintCounter(); } catch (e) { } }
@@ -768,9 +801,9 @@ function paintCard() {
   var p = planFor(tk);
   var mixed = isMixedDay(tk);
   var v = me ? dayCount(me, tk) : 0;
-  var g = p.target;
+  var g = dayTarget(tk);
   var pct = mixed ? 0 : Math.min(100, Math.round(v * 100 / g));
-  var head = '<div class="dhead"><div class="t">' + p.name + '</div><div class="c">' + arNum(v) + "<small>" + (mixed ? "مسجّل النهاردة" : "من " + arNum(g)) + "</small></div></div>";
+  var head = '<div class="dhead"><div class="t">' + p.name + '</div><div class="c">' + arNum(v) + (mixed ? "<small>مسجّل النهاردة</small>" : '<small class="goalTap">من ' + arNum(g) + "</small>") + "</div></div>";
   var bar = '<div class="dbar"><i style="width:' + pct + '%"></i></div>';
   var txt = '<div class="dtxt">' + p.txt + "</div>";
   var note = "";
@@ -813,6 +846,34 @@ function paintDays() {
   });
   tb.innerHTML = rows;
 }
+function openGoalEditor(){
+  var tk = curDay(), p = planFor(tk), g = goalPair(tk);
+  document.getElementById("goalTitle").textContent = "هدف " + p.name;
+  document.getElementById("goalM").value = String(g.m);
+  document.getElementById("goalE").value = String(g.e);
+  document.getElementById("goalErr").textContent = "";
+  document.getElementById("goalOverlay").classList.remove("hide");
+  try { history.pushState({panel:"goal"}, ""); } catch(e) {}
+}
+function closeGoalEditor(){ document.getElementById("goalOverlay").classList.add("hide"); }
+document.getElementById("goalClose").addEventListener("click", function(){ closeGoalEditor(); try { history.back(); } catch(e) {} });
+document.getElementById("goalSave").addEventListener("click", function(){
+  var tk = curDay(), p = planFor(tk);
+  var m = Math.max(0, Math.round(Number(document.getElementById("goalM").value) || 0));
+  var e2 = Math.max(0, Math.round(Number(document.getElementById("goalE").value) || 0));
+  if (m + e2 < 1) { document.getElementById("goalErr").textContent = "اكتب رقم أكبر من صفر"; return; }
+  document.getElementById("goalErr").textContent = "بيتحفظ…";
+  api("setwgoal=1&k=" + encodeURIComponent(p.key) + "&m=" + m + "&e=" + e2).then(function(s){
+    if (s && s.ok) {
+      if (s.wgoals) state.wgoals = s.wgoals;
+      applyState(s); paintCard(); paintArena();
+      document.getElementById("goalErr").textContent = "اتحفظ ✓";
+      setTimeout(function(){ try { closeGoalEditor(); } catch(err) {} }, 600);
+    } else {
+      document.getElementById("goalErr").textContent = (s && s.msg) || "مفيش نت — جرب تاني";
+    }
+  });
+});
 function paintAll() { try { paintHeader(); } catch (e) { } try { paintArena(); } catch (e) { } try { paintCard(); } catch (e) { } try { paintDays(); } catch (e) { } paintMute(); }
 
 /* ---------- actions ---------- */
@@ -923,9 +984,11 @@ function openWeek() {
   [6, 0, 1, 2, 3, 4, 5].forEach(function (idx) {
     var p = PLAN_DEF[idx];
     var cur = (idx === lv);
+    var wg = (state.wgoals || {})[p.key];
+    var ptarget = (wg && (Number(wg.m) + Number(wg.e)) > 0) ? (Number(wg.m) + Number(wg.e)) : p.target;
     html += '<li style="padding:10px 11px;border-radius:12px;margin-bottom:7px;border:1px solid ' + (cur ? "#ffd85e" : "#26505f") + ";background:" + (cur ? "#1b2f22" : "#0f2029") + '">' +
       '<div style="font-weight:900;color:' + (cur ? "#ffd85e" : "#cfe3da") + '">' + ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][idx] + (cur ? " — النهاردة" : "") + "</div>" +
-      '<div style="font-size:13px;color:#cfe3da;line-height:1.9">' + p.name + " — " + arNum(p.target) + " ذكر</div></li>";
+      '<div style="font-size:13px;color:#cfe3da;line-height:1.9">' + p.name + " — " + arNum(ptarget) + " ذكر</div></li>";
   });
   document.getElementById("weekList").innerHTML = html;
   document.getElementById("weekOverlay").classList.remove("hide");
@@ -939,7 +1002,7 @@ function paintCounter() {
   var p = planFor(tk);
   var mixed = isMixedDay(tk);
   var v = me ? dayCount(me, tk) : 0;
-  var g = p.target;
+  var g = dayTarget(tk);
   var t = document.getElementById("cntTitle");
   if (!t) return;
   t.textContent = p.name;
@@ -1045,6 +1108,8 @@ document.getElementById("emailInput").addEventListener("keydown", function (e) {
 document.getElementById("cards").addEventListener("click", function (e) {
   var b = e.target.closest("button");
   if (!b && !e.target.closest("input") && e.target.closest(".dcard")) { openCounter(); return; }
+  var gt = e.target.closest(".goalTap");
+  if (gt) { openGoalEditor(); return; }
   if (b && b.hasAttribute("data-add")) { add(Number(b.getAttribute("data-add"))); return; }
   if (b && b.getAttribute("data-man") === "inc") { var v = Number(document.getElementById("mnum").value || 0); if (v > 0) { add(v); document.getElementById("mnum").value = ""; } return; }
   if (b && b.getAttribute("data-man") === "set") { var v2 = document.getElementById("mnum").value; if (v2 !== "") { setVal(Math.max(0, Math.round(Number(v2)))); document.getElementById("mnum").value = ""; } return; }
@@ -1057,7 +1122,7 @@ document.addEventListener("visibilitychange", function () { if (document.hidden)
 window.addEventListener("pagehide", function () { try { flushCounter(); } catch (e) { } });
 window.addEventListener("popstate", function () {
   try { flushCounter(); } catch (e) { }
-  ["weekOverlay", "celeOverlay", "cntOverlay"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("hide"); });
+  ["weekOverlay", "celeOverlay", "cntOverlay", "goalOverlay"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("hide"); });
   cntOpen = false;
   try { document.body.style.overflow = ""; } catch (e) { }
 });
