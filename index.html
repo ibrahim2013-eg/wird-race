@@ -590,7 +590,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2027-01-01 12:08";
+var BUILD = "2027-01-01 12:12";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -787,21 +787,23 @@ function paintArena() {
 }
 function paintCard() {
   var host = document.getElementById("cards");
-  /* لو الكارت موجود، بنحدّث الأرقام مكانها بدل ما نعيد بناءه — الإصبع ما يقعش على زرار بيتشال */
-  if (host.querySelector(".dcard")) {
-    var tk0 = curDay(), p0 = planFor(tk0), v0 = me ? dayCount(me, tk0) : 0, g0 = dayTarget(tk0);
-    var c0 = host.querySelector(".dcard .dhead .c");
-    if (c0) c0.innerHTML = arNum(v0) + '<small class="goalTap">من ' + arNum(g0) + "</small>";
-    var b0 = host.querySelector(".dcard .dbar i");
-    if (b0) b0.style.width = (g0 ? Math.min(100, Math.round(v0 * 100 / g0)) : 0) + "%";
-    if (cntOpen) { try { paintCounter(); } catch (e) { } }
-    return;
-  }
   var tk = curDay();
   var p = planFor(tk);
   var mixed = isMixedDay(tk);
   var v = me ? dayCount(me, tk) : 0;
   var g = dayTarget(tk);
+  var ckey = (mixed ? "mixed:" : "") + p.key;
+  var exist = host.querySelector(".dcard");
+  /* لو الكارت موجود وبنفس ذكر اليوم، بنحدّث الأرقام مكانها بدل ما نعيد بناءه — الإصبع ما يقعش على زرار بيتشال.
+     لو ذكر اليوم اتغيّر (يوم جديد)، الكارت بيتبني من جديد عشان العنوان والنص ما يفضلوش من امبارح. */
+  if (exist && exist.getAttribute("data-key") === ckey) {
+    var c0 = exist.querySelector(".dhead .c");
+    if (c0) c0.innerHTML = arNum(v) + (mixed ? "<small>مسجّل النهاردة</small>" : '<small class="goalTap">من ' + arNum(g) + "</small>");
+    var b0 = exist.querySelector(".dbar i");
+    if (b0) b0.style.width = (mixed ? 0 : (g ? Math.min(100, Math.round(v * 100 / g)) : 0)) + "%";
+    if (cntOpen) { try { paintCounter(); } catch (e) { } }
+    return;
+  }
   var pct = mixed ? 0 : Math.min(100, Math.round(v * 100 / g));
   var head = '<div class="dhead"><div class="t">' + p.name + '</div><div class="c">' + arNum(v) + (mixed ? "<small>مسجّل النهاردة</small>" : '<small class="goalTap">من ' + arNum(g) + "</small>") + "</div></div>";
   var bar = '<div class="dbar"><i style="width:' + pct + '%"></i></div>';
@@ -810,7 +812,7 @@ function paintCard() {
   var add = '<div class="addrow"><button data-add="1">+١</button><button data-add="10">+١٠</button><button data-add="100">+١٠٠</button></div>' +
     '<div class="addrow minus"><button data-add="-1">-١</button><button data-add="-10">-١٠</button><button data-add="-100">-١٠٠</button></div>' +
     '<div class="manrow"><input id="mnum" type="number" inputmode="numeric" min="0" placeholder="اكتب الرقم"><button class="inc" data-man="inc">زوّد</button><button class="set" data-man="set">خلّي العدّاد =</button></div>';
-  host.innerHTML = '<div class="dcard">' + head + bar + txt + note + add + "</div>";
+  host.innerHTML = '<div class="dcard" data-key="' + ckey + '">' + head + bar + txt + note + add + "</div>";
 }
 function dayOutcome(d, ib, am) {
   /* اليوم اللي لسه مخلصش مفيش عليه حكم */
