@@ -590,7 +590,7 @@ table th,table td{border-color:var(--edge)}
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbxQdyOaoI_f51iOB31nMDp1j7PdCdAjQVOkyOf5VokywLrke4ZVEjtEdIhWAtwXM_tGCA/exec";
-var BUILD = "2027-01-01 12:12";
+var BUILD = "2027-01-01 12:16";
 var MIXED_DAY = "2026-12-30";
 var NAMES = { ibrahim: "إبراهيم", ammar: "عمار" };
 var WHO = { ibrahim: "ryu", ammar: "guile" };
@@ -1109,9 +1109,9 @@ document.getElementById("emailInput").addEventListener("keydown", function (e) {
 /* ---------- events ---------- */
 document.getElementById("cards").addEventListener("click", function (e) {
   var b = e.target.closest("button");
-  if (!b && !e.target.closest("input") && e.target.closest(".dcard")) { openCounter(); return; }
   var gt = e.target.closest(".goalTap");
   if (gt) { openGoalEditor(); return; }
+  if (!b && !e.target.closest("input") && e.target.closest(".dcard")) { openCounter(); return; }
   if (b && b.hasAttribute("data-add")) { add(Number(b.getAttribute("data-add"))); return; }
   if (b && b.getAttribute("data-man") === "inc") { var v = Number(document.getElementById("mnum").value || 0); if (v > 0) { add(v); document.getElementById("mnum").value = ""; } return; }
   if (b && b.getAttribute("data-man") === "set") { var v2 = document.getElementById("mnum").value; if (v2 !== "") { setVal(Math.max(0, Math.round(Number(v2)))); document.getElementById("mnum").value = ""; } return; }
